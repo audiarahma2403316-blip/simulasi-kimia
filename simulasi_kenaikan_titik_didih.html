@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi Kenaikan Titik Didih</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f3f0ff;
+  --surface: #ffffff;
+  --border: #e2d9f3;
+  --text: #1a1033;
+  --text2: #4a4268;
+  --text3: #9488b8;
+  --accent: #7c3aed;
+  --accent2: #6d28d9;
+  --accent-light: #f5f3ff;
+  --orange: #ea580c;
+  --orange-light: #fff7ed;
+  --red: #dc2626;
+  --green: #16a34a;
+  --green-light: #f0fdf4;
+  --blue: #2563eb;
+  --blue-light: #eff6ff;
+  --amber: #d97706;
+  --sans: 'Nunito', sans-serif;
+  --body: 'Nunito Sans', sans-serif;
+  --r: 16px;
+  --r-sm: 10px;
+  --shadow: 0 4px 24px rgba(124,58,237,.10), 0 1px 4px rgba(0,0,0,.06);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--body); background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* ── HEADER */
+.page-header {
+  background: linear-gradient(135deg, #3b0764 0%, #6d28d9 60%, #7c3aed 100%);
+  padding: 28px 40px 24px; color: #fff;
+}
+.page-header h1 { font-family: var(--sans); font-size: 23px; font-weight: 900; letter-spacing: -.4px; margin-bottom: 4px; }
+.page-header .sub { font-size: 13px; opacity: .72; }
+.header-chips { display: flex; gap: 8px; margin-top: 11px; flex-wrap: wrap; }
+.hchip { font-size: 11px; padding: 3px 11px; border-radius: 20px; border: 1px solid rgba(255,255,255,.25); color: rgba(255,255,255,.88); font-family: var(--sans); font-weight: 600; }
+
+/* ── INSTRUCTION */
+.instr-card { margin: 22px 32px 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; box-shadow: var(--shadow); }
+.instr-head { background: #fdf4ff; border-bottom: 1px solid #e9d5ff; padding: 12px 20px; display: flex; align-items: center; gap: 8px; font-family: var(--sans); font-weight: 800; font-size: 13px; color: #6b21a8; }
+.instr-body { padding: 14px 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.instr-step { display: flex; gap: 10px; align-items: flex-start; }
+.step-badge { width: 23px; height: 23px; border-radius: 50%; background: var(--accent); color: #fff; font-family: var(--sans); font-weight: 900; font-size: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+.instr-step p { font-size: 13px; color: var(--text2); line-height: 1.55; }
+
+/* ── MAIN GRID */
+.main-wrap { margin: 20px 32px; display: grid; grid-template-columns: 1fr 380px; gap: 20px; }
+
+/* ── SIM PANEL */
+.sim-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; box-shadow: var(--shadow); }
+.panel-head { padding: 14px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.panel-title { font-family: var(--sans); font-weight: 800; font-size: 14px; color: var(--text); display: flex; align-items: center; gap: 7px; }
+.panel-body { padding: 18px; }
+
+/* ── CANVAS */
+.canvas-wrap { border-radius: var(--r-sm); overflow: hidden; border: 1px solid var(--border); width: 100%; }
+canvas#sim-cv { display: block; width: 100%; }
+
+/* ── CONTROLS */
+.ctrl-section { margin-top: 16px; display: flex; flex-direction: column; gap: 14px; }
+.ctrl-row { display: flex; flex-direction: column; gap: 6px; }
+.ctrl-header { display: flex; justify-content: space-between; align-items: baseline; }
+.ctrl-name { font-size: 13px; font-weight: 600; color: var(--text2); }
+.ctrl-val { font-family: var(--sans); font-weight: 800; font-size: 15px; color: var(--accent); }
+input[type=range] {
+  -webkit-appearance: none; width: 100%; height: 5px;
+  background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--pct,0%), var(--border) var(--pct,0%));
+  border-radius: 3px; outline: none; cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); box-shadow: 0 1px 6px rgba(124,58,237,.45); cursor: pointer; }
+input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: none; cursor: pointer; }
+
+.select-styled {
+  width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--r-sm);
+  background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13px; font-weight: 600;
+  cursor: pointer; outline: none; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237c3aed' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+}
+
+/* ── METRICS */
+.metrics-strip { margin: 0 32px 18px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.metric-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 14px 16px; position: relative; overflow: hidden; box-shadow: 0 1px 6px rgba(0,0,0,.05); }
+.metric-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 4px 0 0 4px; }
+.mc-v::before { background: var(--accent); }
+.mc-o::before { background: var(--orange); }
+.mc-g::before { background: var(--green); }
+.mc-b::before { background: var(--blue); }
+.metric-tag { font-size: 10px; font-family: var(--sans); font-weight: 800; letter-spacing: .9px; text-transform: uppercase; color: var(--text3); margin-bottom: 5px; }
+.metric-formula { font-size: 10.5px; color: var(--accent); font-family: monospace; margin-bottom: 6px; opacity: .8; }
+.mc-o .metric-formula { color: var(--orange); }
+.mc-g .metric-formula { color: var(--green); }
+.mc-b .metric-formula { color: var(--blue); }
+.metric-big { font-family: var(--sans); font-size: 26px; font-weight: 900; letter-spacing: -.5px; transition: all .35s; }
+.metric-unit { font-size: 13px; font-weight: 400; color: var(--text3); margin-left: 2px; }
+.metric-sub { font-size: 11px; color: var(--text3); margin-top: 3px; font-family: monospace; }
+
+/* ── RIGHT SIDEBAR */
+.side-panel { display: flex; flex-direction: column; gap: 16px; }
+
+/* Thermometer visual */
+.thermo-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 18px; box-shadow: var(--shadow); }
+.thermo-card h3 { font-family: var(--sans); font-weight: 800; font-size: 13px; color: var(--text); margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+.thermo-row { display: flex; gap: 28px; justify-content: center; align-items: flex-end; }
+.thermo-item { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.thermo-label { font-size: 11.5px; font-weight: 600; color: var(--text2); text-align: center; max-width: 74px; line-height: 1.3; }
+.thermo-tube { width: 36px; height: 140px; border: 2px solid var(--border); border-radius: 18px; overflow: hidden; background: #f8f5ff; position: relative; }
+.thermo-fill { position: absolute; bottom: 0; left: 0; right: 0; border-radius: 0 0 16px 16px; transition: height .6s cubic-bezier(.4,0,.2,1), background .5s; }
+.thermo-val { font-family: var(--sans); font-size: 13px; font-weight: 800; color: var(--text); }
+.thermo-diff { font-size: 11px; font-weight: 700; color: var(--orange); background: var(--orange-light); padding: 3px 9px; border-radius: 20px; margin-top: 4px; text-align: center; }
+
+/* Formula card */
+.formula-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 16px 18px; box-shadow: var(--shadow); }
+.formula-card h3 { font-family: var(--sans); font-weight: 800; font-size: 13px; color: var(--text); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+.formula-box { background: var(--accent-light); border: 1px solid #ddd6fe; border-radius: var(--r-sm); padding: 12px 14px; font-family: monospace; font-size: 13px; color: var(--text); line-height: 2; }
+.fhi { color: var(--accent); font-weight: 700; }
+.formula-live { margin-top: 10px; background: #fff7ed; border: 1px solid #fed7aa; border-radius: var(--r-sm); padding: 10px 14px; font-family: monospace; font-size: 12.5px; color: var(--text2); line-height: 1.9; }
+.flo { color: var(--orange); font-weight: 700; }
+
+/* ── QUIZ SECTION */
+.quiz-section { margin: 0 32px 32px; }
+.quiz-header-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.quiz-header-bar h2 { font-family: var(--sans); font-weight: 900; font-size: 18px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+.quiz-progress { display: flex; align-items: center; gap: 10px; }
+.prog-label { font-size: 12px; color: var(--text3); font-family: var(--sans); font-weight: 600; }
+.prog-dots { display: flex; gap: 5px; }
+.prog-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--border); transition: background .3s; }
+.prog-dot.done-correct { background: var(--green); }
+.prog-dot.done-wrong   { background: var(--red); }
+.prog-dot.current      { background: var(--accent); box-shadow: 0 0 0 3px #ddd6fe; }
+
+/* Score bar */
+.score-bar { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; padding: 12px 18px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm); box-shadow: 0 1px 4px rgba(0,0,0,.04); }
+.score-item { display: flex; align-items: center; gap: 6px; font-family: var(--sans); font-size: 13px; font-weight: 700; }
+.score-dot { width: 10px; height: 10px; border-radius: 50%; }
+.score-sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+.score-total { margin-left: auto; font-family: var(--sans); font-size: 13px; font-weight: 700; color: var(--accent); }
+
+/* Quiz card */
+.quiz-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
+.quiz-card-head { background: linear-gradient(90deg, var(--accent) 0%, #a855f7 100%); padding: 16px 22px; }
+.q-badge { font-family: var(--sans); font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,.75); margin-bottom: 6px; }
+.q-text { font-family: var(--sans); font-size: 17px; font-weight: 800; color: #fff; line-height: 1.45; }
+.q-formula-hint { margin-top: 8px; font-size: 12px; color: rgba(255,255,255,.7); font-family: monospace; background: rgba(0,0,0,.15); display: inline-block; padding: 3px 10px; border-radius: 6px; }
+
+.quiz-options { padding: 18px 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.opt-btn {
+  display: flex; align-items: center; gap: 12px;
+  padding: 13px 15px; border-radius: var(--r-sm);
+  border: 2px solid var(--border);
+  background: var(--bg); cursor: pointer;
+  transition: border-color .15s, background .15s, transform .1s, box-shadow .15s;
+  text-align: left; font-family: var(--sans);
+}
+.opt-btn:hover:not(.locked) { border-color: var(--accent); background: var(--accent-light); box-shadow: 0 2px 10px rgba(124,58,237,.15); transform: translateY(-1px); }
+
+.opt-letter {
+  width: 32px; height: 32px; border-radius: 8px; background: var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--sans); font-size: 14px; font-weight: 900; color: var(--text2);
+  flex-shrink: 0; transition: background .2s, color .2s;
+}
+
+.opt-text { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.35; }
+
+/* States */
+.opt-btn.selected { border-color: var(--accent); background: var(--accent-light); }
+.opt-btn.selected .opt-letter { background: var(--accent); color: #fff; }
+
+.opt-btn.correct { border-color: var(--green); background: var(--green-light); }
+.opt-btn.correct .opt-letter { background: var(--green); color: #fff; }
+.opt-btn.correct .opt-text { color: var(--green); }
+
+.opt-btn.wrong { border-color: var(--red); background: #fff1f2; }
+.opt-btn.wrong .opt-letter { background: var(--red); color: #fff; }
+.opt-btn.wrong .opt-text { color: var(--red); }
+
+.opt-btn.show-correct { border-color: var(--green); background: var(--green-light); }
+.opt-btn.show-correct .opt-letter { background: var(--green); color: #fff; }
+
+.opt-btn.locked { cursor: default; }
+
+/* Feedback bar */
+.feedback-bar { margin: 0 22px 16px; padding: 12px 16px; border-radius: var(--r-sm); display: none; align-items: flex-start; gap: 10px; font-family: var(--sans); font-size: 13.5px; font-weight: 600; line-height: 1.5; }
+.feedback-bar.correct { display: flex; background: var(--green-light); border: 1.5px solid #86efac; color: #14532d; }
+.feedback-bar.wrong   { display: flex; background: #fff1f2; border: 1.5px solid #fca5a5; color: #7f1d1d; }
+.feedback-icon { font-size: 20px; flex-shrink: 0; }
+
+.quiz-footer { padding: 14px 22px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+
+.btn-next {
+  padding: 10px 24px; background: var(--accent); color: #fff;
+  border: none; border-radius: 30px; font-family: var(--sans); font-weight: 800; font-size: 14px;
+  cursor: pointer; transition: background .15s, transform .1s, box-shadow .15s;
+  display: none; box-shadow: 0 2px 10px rgba(124,58,237,.35);
+}
+.btn-next:hover { background: var(--accent2); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(124,58,237,.4); }
+.btn-next.visible { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Result screen */
+.result-screen {
+  display: none; flex-direction: column; align-items: center; justify-content: center;
+  padding: 40px 30px; text-align: center;
+}
+.result-screen.visible { display: flex; }
+.result-emoji { font-size: 60px; margin-bottom: 12px; }
+.result-title { font-family: var(--sans); font-size: 26px; font-weight: 900; color: var(--text); margin-bottom: 6px; }
+.result-sub   { font-size: 15px; color: var(--text2); margin-bottom: 24px; }
+.result-score-big {
+  font-family: var(--sans); font-size: 64px; font-weight: 900; color: var(--accent);
+  background: var(--accent-light); border: 2px solid #ddd6fe;
+  width: 130px; height: 130px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; margin-bottom: 20px;
+}
+.result-breakdown { display: flex; gap: 20px; margin-bottom: 28px; }
+.rb-item { text-align: center; }
+.rb-val { font-family: var(--sans); font-size: 28px; font-weight: 900; }
+.rb-label { font-size: 12px; color: var(--text3); font-weight: 600; }
+.btn-retry {
+  padding: 12px 32px; background: var(--accent); color: #fff; border: none; border-radius: 30px;
+  font-family: var(--sans); font-weight: 800; font-size: 15px; cursor: pointer;
+  box-shadow: 0 3px 14px rgba(124,58,237,.4); transition: background .15s, transform .1s;
+}
+.btn-retry:hover { background: var(--accent2); transform: translateY(-2px); }
+
+/* Legend */
+.legend { display: flex; justify-content: center; gap: 18px; margin-top: 12px; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text2); }
+.legend-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+
+@media (max-width: 860px) {
+  .page-header, .instr-card, .main-wrap, .metrics-strip, .quiz-section { margin-left: 14px; margin-right: 14px; }
+  .main-wrap { grid-template-columns: 1fr; }
+  .metrics-strip { grid-template-columns: repeat(2, 1fr); }
+  .quiz-options { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="page-header">
+  <h1>🌡️ Simulasi Kenaikan Titik Didih</h1>
+  <p class="sub">Sifat Koligatif Larutan · Kimia SMA Kelas XII</p>
+  <div class="header-chips">
+    <span class="hchip">ΔTb = Kb × m × i</span>
+    <span class="hchip">Kb air = 0,512 °C·kg/mol</span>
+    <span class="hchip">Faktor van't Hoff</span>
+  </div>
+</div>
+
+<!-- INSTRUCTION -->
+<div class="instr-card">
+  <div class="instr-head">📋 Petunjuk Kegiatan</div>
+  <div class="instr-body">
+    <div class="instr-step">
+      <div class="step-badge">1</div>
+      <p>Atur <strong>molalitas</strong> dan pilih <strong>jenis zat terlarut</strong> menggunakan kontrol di panel simulasi. Amati perubahan pada animasi pemanasan larutan.</p>
+    </div>
+    <div class="instr-step">
+      <div class="step-badge">2</div>
+      <p>Perhatikan <strong>termometer perbandingan</strong>: kolom merah menunjukkan titik didih air murni (100°C), kolom oranye menunjukkan titik didih larutan yang lebih tinggi.</p>
+    </div>
+    <div class="instr-step">
+      <div class="step-badge">3</div>
+      <p>Amati bagaimana semakin banyak <strong>partikel terlarut</strong> menghambat gelembung uap terbentuk — sehingga diperlukan suhu lebih tinggi untuk mendidih.</p>
+    </div>
+    <div class="instr-step">
+      <div class="step-badge">4</div>
+      <p>Setelah memahami simulasi, kerjakan <strong>kuis pilihan ganda</strong> di bawah. Pilih jawaban dan lihat penjelasannya secara langsung!</p>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN GRID -->
+<div class="main-wrap">
+
+  <!-- Simulation -->
+  <div class="sim-panel">
+    <div class="panel-head">
+      <div class="panel-title">⚗️ Simulasi Interaktif</div>
+    </div>
+    <div class="panel-body">
+      <div class="canvas-wrap">
+        <canvas id="sim-cv" width="480" height="300"></canvas>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#60a5fa;border:1.5px solid #3b82f6;"></div>Molekul air (H₂O)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f87171;border:1.5px solid #dc2626;"></div>Zat terlarut</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(250,250,250,0.8);border:1.5px solid #a3a3a3;"></div>Gelembung uap</div>
+      </div>
+      <div class="ctrl-section">
+        <div class="ctrl-row">
+          <div class="ctrl-header">
+            <span class="ctrl-name">Molalitas (m)</span>
+            <span class="ctrl-val" id="val-m">1,0 mol/kg</span>
+          </div>
+          <input type="range" id="sl-m" min="0" max="5" step="0.1" value="1" oninput="onCtrl()">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:3px;"><span>0 mol/kg</span><span>5 mol/kg</span></div>
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-header" style="margin-bottom:6px;">
+            <span class="ctrl-name">Jenis Zat Terlarut</span>
+            <span class="ctrl-val" id="val-i">i = 1</span>
+          </div>
+          <select class="select-styled" id="sel-zat" onchange="onCtrl()">
+            <option value="1">Glukosa — C₆H₁₂O₆ (non-elektrolit, i = 1)</option>
+            <option value="2">NaCl — garam dapur (elektrolit kuat, i = 2)</option>
+            <option value="3">CaCl₂ (elektrolit kuat, i = 3)</option>
+            <option value="1.8">CH₃COOH — asam asetat (elektrolit lemah, i ≈ 1,8)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right sidebar -->
+  <div class="side-panel">
+
+    <!-- Thermometer -->
+    <div class="thermo-card">
+      <h3>🌡️ Perbandingan Titik Didih</h3>
+      <div class="thermo-row">
+        <div class="thermo-item">
+          <div class="thermo-label">Air Murni</div>
+          <div class="thermo-tube">
+            <div class="thermo-fill" id="tf-pure" style="height:50%;background:linear-gradient(#ef4444,#dc2626);"></div>
+          </div>
+          <div class="thermo-val">100,0°C</div>
+        </div>
+        <div class="thermo-item">
+          <div class="thermo-label">Larutan</div>
+          <div class="thermo-tube">
+            <div class="thermo-fill" id="tf-sol" style="height:50%;background:linear-gradient(#fb923c,#ea580c);"></div>
+          </div>
+          <div class="thermo-val" id="tv-sol">100,5°C</div>
+        </div>
+      </div>
+      <div class="thermo-diff" id="td-diff">ΔTb = +0,51°C</div>
+    </div>
+
+    <!-- Formula -->
+    <div class="formula-card">
+      <h3>📐 Rumus Aktif</h3>
+      <div class="formula-box">
+        <span class="fhi">ΔTb</span> = Kb × m × i<br>
+        Kb<sub>air</sub> = <span class="fhi">0,512</span> °C·kg/mol<br>
+        Tb = 100 + <span class="fhi">ΔTb</span>
+      </div>
+      <div class="formula-live" id="formula-live">
+        ΔTb = 0,512 × 1,0 × 1<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <span class="flo">0,512°C</span><br>
+        Tb = 100 + 0,512 = <span class="flo">100,51°C</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- METRICS -->
+<div class="metrics-strip">
+  <div class="metric-card mc-v">
+    <div class="metric-tag">Kenaikan Titik Didih</div>
+    <div class="metric-formula">ΔTb = Kb × m × i</div>
+    <div class="metric-big" style="color:var(--accent);" id="m-dtb">0,51 <span class="metric-unit">°C</span></div>
+    <div class="metric-sub">Kb = 0,512 °C·kg/mol</div>
+  </div>
+  <div class="metric-card mc-o">
+    <div class="metric-tag">Titik Didih Larutan</div>
+    <div class="metric-formula">Tb = 100 + ΔTb</div>
+    <div class="metric-big" style="color:var(--orange);" id="m-tb">100,51 <span class="metric-unit">°C</span></div>
+    <div class="metric-sub">titik didih air murni = 100°C</div>
+  </div>
+  <div class="metric-card mc-g">
+    <div class="metric-tag">Molalitas (m)</div>
+    <div class="metric-formula">mol zat / kg pelarut</div>
+    <div class="metric-big" style="color:var(--green);" id="m-mol">1,0 <span class="metric-unit">mol/kg</span></div>
+    <div class="metric-sub" id="m-mol-sub">konsentrasi rendah</div>
+  </div>
+  <div class="metric-card mc-b">
+    <div class="metric-tag">Faktor van't Hoff</div>
+    <div class="metric-formula">i = jml ion terlarut</div>
+    <div class="metric-big" style="color:var(--blue);" id="m-i">1 <span class="metric-unit"></span></div>
+    <div class="metric-sub" id="m-i-sub">non-elektrolit</div>
+  </div>
+</div>
+
+<!-- QUIZ SECTION -->
+<div class="quiz-section">
+  <div class="quiz-header-bar">
+    <h2>🎯 Kuis Pilihan Ganda</h2>
+    <div class="quiz-progress">
+      <span class="prog-label" id="prog-label">0 / 7</span>
+      <div class="prog-dots" id="prog-dots"></div>
+    </div>
+  </div>
+
+  <div class="score-bar">
+    <div class="score-item"><div class="score-dot" style="background:var(--green);"></div><span style="color:var(--green);" id="sc-correct">0</span>&nbsp;Benar</div>
+    <div class="score-sep"></div>
+    <div class="score-item"><div class="score-dot" style="background:var(--red);"></div><span style="color:var(--red);" id="sc-wrong">0</span>&nbsp;Salah</div>
+    <div class="score-sep"></div>
+    <div class="score-item"><div class="score-dot" style="background:var(--text3);"></div><span style="color:var(--text3);" id="sc-remain">7</span>&nbsp;Sisa</div>
+    <div class="score-total" id="sc-pct">0%</div>
+  </div>
+
+  <div class="quiz-card" id="quiz-card">
+    <div class="quiz-card-head">
+      <div class="q-badge" id="q-badge">Soal 1 dari 7</div>
+      <div class="q-text" id="q-text">Loading...</div>
+      <div class="q-formula-hint" id="q-hint" style="display:none;"></div>
+    </div>
+    <div class="quiz-options" id="quiz-options"></div>
+    <div class="feedback-bar" id="feedback-bar">
+      <span class="feedback-icon" id="fb-icon"></span>
+      <span id="fb-text"></span>
+    </div>
+    <div class="quiz-footer">
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">Soal Berikutnya →</button>
+    </div>
+
+    <!-- Result screen (hidden inside card) -->
+    <div class="result-screen" id="result-screen">
+      <div class="result-emoji" id="res-emoji">🏆</div>
+      <div class="result-title" id="res-title">Hasil Kuis</div>
+      <div class="result-sub"  id="res-sub">Kamu telah menyelesaikan semua soal!</div>
+      <div class="result-score-big" id="res-score">0%</div>
+      <div class="result-breakdown">
+        <div class="rb-item"><div class="rb-val" style="color:var(--green);" id="res-correct">0</div><div class="rb-label">Benar</div></div>
+        <div class="rb-item"><div class="rb-val" style="color:var(--red);"   id="res-wrong">0</div><div class="rb-label">Salah</div></div>
+        <div class="rb-item"><div class="rb-val" style="color:var(--accent);" id="res-total">7</div><div class="rb-label">Total Soal</div></div>
+      </div>
+      <button class="btn-retry" onclick="retryQuiz()">🔄 Ulangi Kuis</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// QUIZ DATA
+// ══════════════════════════════════════════
+const QUESTIONS = [
+  {
+    text: "Larutan NaCl 2 molal memiliki titik didih berapa? (Kb air = 0,512 °C·kg/mol, i = 2)",
+    hint: "ΔTb = Kb × m × i",
+    options: ["100,51°C", "101,02°C", "102,05°C", "100,26°C"],
+    correct: 2,
+    explanation: "✅ Benar! ΔTb = 0,512 × 2 × 2 = 2,048°C, sehingga Tb = 100 + 2,048 ≈ 102,05°C. NaCl terionisasi menjadi Na⁺ dan Cl⁻ sehingga i = 2.",
+    wrongExp: "❌ Kurang tepat. ΔTb = Kb × m × i = 0,512 × 2 × 2 = 2,048°C. Ingat, NaCl adalah elektrolit kuat dengan i = 2 (Na⁺ + Cl⁻). Tb = 100 + 2,048 ≈ 102,05°C.",
+  },
+  {
+    text: "Zat manakah yang menghasilkan kenaikan titik didih paling besar pada molalitas yang sama?",
+    hint: "Perhatikan faktor van't Hoff (i)",
+    options: ["Glukosa (i = 1)", "Urea (i = 1)", "NaCl (i = 2)", "CaCl₂ (i = 3)"],
+    correct: 3,
+    explanation: "✅ Tepat! CaCl₂ menghasilkan 3 ion (Ca²⁺ + 2Cl⁻) sehingga i = 3. Karena ΔTb = Kb × m × i, nilai i terbesar menghasilkan ΔTb terbesar.",
+    wrongExp: "❌ Kurang tepat. Ingat rumus ΔTb = Kb × m × i. Semakin besar faktor i (jumlah ion), semakin besar kenaikan titik didih. CaCl₂ menghasilkan 3 ion, lebih banyak dari pilihan lainnya.",
+  },
+  {
+    text: "Mengapa larutan mendidih pada suhu lebih tinggi dari pelarut murninya?",
+    options: [
+      "Partikel terlarut menambah massa larutan",
+      "Partikel terlarut menghambat penguapan molekul pelarut sehingga diperlukan suhu lebih tinggi",
+      "Zat terlarut mempercepat pergerakan molekul air",
+      "Titik didih tidak berhubungan dengan partikel terlarut",
+    ],
+    correct: 1,
+    explanation: "✅ Benar! Partikel zat terlarut menempati permukaan cairan dan menghalangi molekul pelarut untuk menguap. Akibatnya, tekanan uap turun dan diperlukan suhu lebih tinggi untuk mencapai tekanan uap = tekanan atmosfer.",
+    wrongExp: "❌ Kurang tepat. Zat terlarut menghalangi permukaan cairan sehingga molekul air sulit menguap → tekanan uap turun → diperlukan suhu lebih tinggi untuk mendidih.",
+  },
+  {
+    text: "Sebuah larutan glukosa memiliki ΔTb = 1,024°C. Berapa molalitas larutan tersebut? (Kb = 0,512 °C·kg/mol)",
+    hint: "m = ΔTb / (Kb × i)",
+    options: ["0,5 mol/kg", "1,0 mol/kg", "2,0 mol/kg", "4,0 mol/kg"],
+    correct: 2,
+    explanation: "✅ Benar! m = ΔTb / (Kb × i) = 1,024 / (0,512 × 1) = 2,0 mol/kg. Glukosa non-elektrolit dengan i = 1.",
+    wrongExp: "❌ Kurang tepat. Gunakan m = ΔTb / (Kb × i). Karena glukosa non-elektrolit (i = 1): m = 1,024 / 0,512 = 2,0 mol/kg.",
+  },
+  {
+    text: "Kenaikan titik didih termasuk sifat koligatif karena…",
+    options: [
+      "Nilainya bergantung pada jenis pelarut saja",
+      "Hanya berlaku untuk larutan elektrolit",
+      "Bergantung pada jumlah partikel terlarut, bukan jenis zatnya",
+      "Dipengaruhi oleh warna larutan",
+    ],
+    correct: 2,
+    explanation: "✅ Tepat! Sifat koligatif bergantung pada jumlah partikel zat terlarut (konsentrasi), bukan pada jenis atau sifat kimianya. Itulah mengapa disebut sifat 'koligatif' (dari bahasa Latin: bersama-sama).",
+    wrongExp: "❌ Kurang tepat. Sifat koligatif hanya bergantung pada jumlah (konsentrasi) partikel terlarut, bukan jenis zatnya. Hal ini berlaku untuk semua larutan, baik elektrolit maupun non-elektrolit.",
+  },
+  {
+    text: "Larutan CaCl₂ 1 molal dan larutan NaCl 1,5 molal. Manakah yang memiliki titik didih lebih tinggi?",
+    hint: "Hitung ΔTb masing-masing: ΔTb = 0,512 × m × i",
+    options: [
+      "CaCl₂ 1 molal (ΔTb = 1,536°C)",
+      "NaCl 1,5 molal (ΔTb = 1,536°C)",
+      "Keduanya sama",
+      "Tidak dapat ditentukan",
+    ],
+    correct: 2,
+    explanation: "✅ Benar! ΔTb CaCl₂ = 0,512 × 1 × 3 = 1,536°C. ΔTb NaCl = 0,512 × 1,5 × 2 = 1,536°C. Keduanya menghasilkan kenaikan titik didih yang sama persis! Ini membuktikan sifat koligatif bergantung pada jumlah total partikel (i × m), bukan jenis zat.",
+    wrongExp: "❌ Kurang tepat. Coba hitung: CaCl₂ → ΔTb = 0,512 × 1 × 3 = 1,536°C. NaCl → ΔTb = 0,512 × 1,5 × 2 = 1,536°C. Keduanya sama!",
+  },
+  {
+    text: "Dalam memasak, mengapa air berisi garam membutuhkan waktu lebih lama untuk mendidih dibanding air murni?",
+    options: [
+      "Garam menambah massa air sehingga lebih berat",
+      "Garam menyerap kalor dari api kompor",
+      "Garam menaikkan titik didih air sehingga diperlukan suhu lebih tinggi",
+      "Garam memperlambat transfer panas dari kompor",
+    ],
+    correct: 2,
+    explanation: "✅ Benar! Garam (NaCl) sebagai elektrolit menaikkan titik didih air. Air asin baru mendidih pada suhu di atas 100°C, sehingga membutuhkan waktu lebih lama untuk mencapai suhu tersebut dengan api yang sama.",
+    wrongExp: "❌ Kurang tepat. Ini adalah aplikasi nyata kenaikan titik didih. Garam menaikkan titik didih air (ΔTb > 0), sehingga air asin membutuhkan suhu lebih tinggi — dan waktu lebih lama — untuk mendidih.",
+  },
+];
+
+// ══════════════════════════════════════════
+// QUIZ STATE
+// ══════════════════════════════════════════
+let qIndex    = 0;
+let answered  = false;
+let correct   = 0;
+let wrong     = 0;
+let results   = []; // 'correct' | 'wrong'
+
+function buildProgressDots() {
+  const wrap = document.getElementById('prog-dots');
+  wrap.innerHTML = '';
+  QUESTIONS.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'prog-dot' + (i === 0 ? ' current' : '');
+    d.id = 'pd-' + i;
+    wrap.appendChild(d);
+  });
+}
+
+function renderQuestion() {
+  if (qIndex >= QUESTIONS.length) { showResult(); return; }
+  const q = QUESTIONS[qIndex];
+  answered = false;
+
+  document.getElementById('q-badge').textContent = `Soal ${qIndex + 1} dari ${QUESTIONS.length}`;
+  document.getElementById('q-text').textContent  = q.text;
+
+  const hint = document.getElementById('q-hint');
+  if (q.hint) { hint.textContent = q.hint; hint.style.display = 'inline-block'; }
+  else         { hint.style.display = 'none'; }
+
+  const opts = document.getElementById('quiz-options');
+  opts.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<div class="opt-letter">${letters[i]}</div><div class="opt-text">${opt}</div>`;
+    btn.onclick = () => selectAnswer(i);
+    opts.appendChild(btn);
+  });
+
+  document.getElementById('feedback-bar').className = 'feedback-bar';
+  document.getElementById('btn-next').classList.remove('visible');
+  document.getElementById('prog-label').textContent = `${qIndex + 1} / ${QUESTIONS.length}`;
+
+  // Update dot
+  document.querySelectorAll('.prog-dot').forEach(d => d.classList.remove('current'));
+  document.getElementById('pd-' + qIndex)?.classList.add('current');
+}
+
+function selectAnswer(chosen) {
+  if (answered) return;
+  answered = true;
+  const q    = QUESTIONS[qIndex];
+  const btns = document.querySelectorAll('.opt-btn');
+
+  btns.forEach(b => b.classList.add('locked'));
+
+  const isCorrect = chosen === q.correct;
+  btns[chosen].classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect) btns[q.correct].classList.add('show-correct');
+
+  const fb = document.getElementById('feedback-bar');
+  fb.className = 'feedback-bar ' + (isCorrect ? 'correct' : 'wrong');
+  document.getElementById('fb-icon').textContent = isCorrect ? '🎉' : '💡';
+  document.getElementById('fb-text').textContent = isCorrect ? q.explanation : q.wrongExp;
+
+  if (isCorrect) { correct++; results.push('correct'); }
+  else           { wrong++;   results.push('wrong'); }
+
+  // Update dot
+  const dot = document.getElementById('pd-' + qIndex);
+  dot?.classList.remove('current');
+  dot?.classList.add(isCorrect ? 'done-correct' : 'done-wrong');
+
+  updateScoreBar();
+  document.getElementById('btn-next').classList.add('visible');
+  document.getElementById('btn-next').textContent =
+    qIndex < QUESTIONS.length - 1 ? 'Soal Berikutnya →' : 'Lihat Hasil →';
+}
+
+function nextQuestion() {
+  qIndex++;
+  renderQuestion();
+}
+
+function updateScoreBar() {
+  const total   = QUESTIONS.length;
+  const remain  = total - correct - wrong;
+  const pct     = Math.round((correct / total) * 100);
+  document.getElementById('sc-correct').textContent = correct;
+  document.getElementById('sc-wrong').textContent   = wrong;
+  document.getElementById('sc-remain').textContent  = remain;
+  document.getElementById('sc-pct').textContent     = pct + '%';
+}
+
+function showResult() {
+  document.querySelector('.quiz-card-head').style.display = 'none';
+  document.getElementById('quiz-options').style.display  = 'none';
+  document.getElementById('feedback-bar').style.display  = 'none';
+  document.querySelector('.quiz-footer').style.display   = 'none';
+
+  const pct    = Math.round((correct / QUESTIONS.length) * 100);
+  const emoji  = pct >= 85 ? '🏆' : pct >= 60 ? '👍' : '📚';
+  const title  = pct >= 85 ? 'Luar Biasa!' : pct >= 60 ? 'Bagus!' : 'Ayo Belajar Lagi!';
+  const sub    = pct >= 85 ? 'Kamu menguasai konsep kenaikan titik didih dengan sangat baik!'
+               : pct >= 60 ? 'Pemahaman yang baik! Coba ulangi untuk hasil sempurna.'
+               : 'Kembali pelajari simulasi di atas, lalu coba lagi.';
+
+  document.getElementById('res-emoji').textContent   = emoji;
+  document.getElementById('res-title').textContent   = title;
+  document.getElementById('res-sub').textContent     = sub;
+  document.getElementById('res-score').textContent   = pct + '%';
+  document.getElementById('res-correct').textContent = correct;
+  document.getElementById('res-wrong').textContent   = wrong;
+  document.getElementById('res-total').textContent   = QUESTIONS.length;
+
+  document.getElementById('result-screen').classList.add('visible');
+}
+
+function retryQuiz() {
+  qIndex = 0; correct = 0; wrong = 0; results = [];
+  updateScoreBar();
+  buildProgressDots();
+  document.querySelector('.quiz-card-head').style.display = '';
+  document.getElementById('quiz-options').style.display  = '';
+  document.querySelector('.quiz-footer').style.display   = '';
+  document.getElementById('result-screen').classList.remove('visible');
+  renderQuestion();
+}
+
+// ══════════════════════════════════════════
+// SIMULATION
+// ══════════════════════════════════════════
+const CV_W = 480, CV_H = 300;
+const DPR  = window.devicePixelRatio || 1;
+const Kb   = 0.512;
+
+const cv  = document.getElementById('sim-cv');
+cv.width  = CV_W * DPR;
+cv.height = CV_H * DPR;
+cv.style.width  = CV_W + 'px';
+cv.style.height = CV_H + 'px';
+const ctx = cv.getContext('2d');
+ctx.scale(DPR, DPR);
+
+// Layout constants for two beakers side by side
+const BW = 170, BH = 200;
+const GAP_L = 30, GAP_M = 60, LIQ_H = 140;
+const beakers = [
+  { x: GAP_L,            label: 'Air Murni',  isPure: true  },
+  { x: GAP_L + BW + GAP_M, label: 'Larutan',   isPure: false },
+];
+
+let waterParticles = [];
+let soluteParticles = [];
+let bubbles = [];
+let m = 1, i_val = 1;
+
+function makeWaterP(bkX, inLiq) {
+  const liqTop = CV_H - 24 - LIQ_H;
+  return {
+    x: bkX + 10 + Math.random() * (BW - 20),
+    y: inLiq ? liqTop + 8 + Math.random() * (LIQ_H - 16) : liqTop - 8 - Math.random() * 30,
+    r: 5, vx: (Math.random()-.5)*.7, vy: (Math.random()-.5)*.7,
+    phase: Math.random()*Math.PI*2, speed: .4 + Math.random()*.6,
+    bkX, inLiq, color: '#60a5fa', border: '#3b82f6',
+  };
+}
+
+function makeSoluteP(bkX) {
+  const liqTop = CV_H - 24 - LIQ_H;
+  return {
+    x: bkX + 14 + Math.random() * (BW - 28),
+    y: liqTop + 10 + Math.random() * (LIQ_H - 20),
+    r: 6, vx: (Math.random()-.5)*.5, vy: (Math.random()-.5)*.5,
+    phase: Math.random()*Math.PI*2, speed: .25 + Math.random()*.4,
+    bkX, color: '#f87171', border: '#dc2626',
+  };
+}
+
+function makeBubble(bkX, pure) {
+  const liqTop = CV_H - 24 - LIQ_H;
+  // Bubbles start at bottom, rise; fewer in solution
+  if (!pure && Math.random() > (1 / (1 + m * i_val * 0.5))) return null;
+  return {
+    x: bkX + 15 + Math.random() * (BW - 30),
+    y: CV_H - 30 - Math.random() * 20,
+    r: 3 + Math.random() * 4,
+    vy: -(0.6 + Math.random() * 0.8),
+    vx: (Math.random() - .5) * 0.3,
+    bkX, pure, alpha: 0.7,
+  };
+}
+
+function initSim() {
+  waterParticles = [];
+  // pure beaker: 30 water
+  for (let k = 0; k < 30; k++) waterParticles.push(makeWaterP(beakers[0].x, true));
+  // solution beaker: water
+  for (let k = 0; k < 28; k++) waterParticles.push(makeWaterP(beakers[1].x, true));
+  soluteParticles = [];
+  bubbles = [];
+}
+
+function refreshSolute() {
+  soluteParticles = [];
+  const count = Math.round(m * i_val * 4);
+  for (let k = 0; k < count; k++) soluteParticles.push(makeSoluteP(beakers[1].x));
+}
+
+function onCtrl() {
+  m     = parseFloat(document.getElementById('sl-m').value);
+  const sel   = document.getElementById('sel-zat');
+  i_val = parseFloat(sel.value);
+
+  // Update slider gradient
+  const sl = document.getElementById('sl-m');
+  sl.style.setProperty('--pct', (m / 5 * 100) + '%');
+
+  document.getElementById('val-m').textContent = m.toFixed(1).replace('.',',') + ' mol/kg';
+  document.getElementById('val-i').textContent = 'i = ' + i_val;
+
+  const dTb = Kb * m * i_val;
+  const Tb  = 100 + dTb;
+
+  document.getElementById('m-dtb').innerHTML = dTb.toFixed(2).replace('.',',') + ' <span class="metric-unit">°C</span>';
+  document.getElementById('m-tb').innerHTML  = Tb.toFixed(2).replace('.',',') + ' <span class="metric-unit">°C</span>';
+  document.getElementById('m-mol').innerHTML = m.toFixed(1).replace('.',',') + ' <span class="metric-unit">mol/kg</span>';
+  document.getElementById('m-mol-sub').textContent = m < 1 ? 'konsentrasi sangat rendah' : m < 2.5 ? 'konsentrasi sedang' : 'konsentrasi tinggi';
+  document.getElementById('m-i').innerHTML   = i_val + ' <span class="metric-unit"></span>';
+  document.getElementById('m-i-sub').textContent = i_val == 1 ? 'non-elektrolit' : i_val < 2 ? 'elektrolit lemah' : i_val == 2 ? 'elektrolit kuat (2 ion)' : 'elektrolit kuat (' + i_val + ' ion)';
+
+  // Thermometer
+  const pureH = 50;
+  const solH  = Math.min(90, 50 + dTb * 7);
+  document.getElementById('tf-pure').style.height = pureH + '%';
+  document.getElementById('tf-sol').style.height  = solH  + '%';
+  document.getElementById('tv-sol').textContent   = Tb.toFixed(2).replace('.',',') + '°C';
+  document.getElementById('td-diff').textContent  = 'ΔTb = +' + dTb.toFixed(3).replace('.',',') + '°C';
+
+  // Formula live
+  document.getElementById('formula-live').innerHTML =
+    `ΔTb = 0,512 × ${m.toFixed(1).replace('.',',')} × ${i_val}<br>` +
+    `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= <span class="flo">${dTb.toFixed(3).replace('.',',')}°C</span><br>` +
+    `Tb = 100 + ${dTb.toFixed(3).replace('.',',')} = <span class="flo">${Tb.toFixed(3).replace('.',',')}°C</span>`;
+
+  refreshSolute();
+}
+
+// ── Draw
+function drawBeakerOutline(bkX) {
+  const liqTop = CV_H - 24 - LIQ_H;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(148,163,184,0.75)';
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  // walls
+  ctx.beginPath();
+  ctx.moveTo(bkX, liqTop - 12);
+  ctx.lineTo(bkX, CV_H - 24);
+  ctx.lineTo(bkX + 10, CV_H - 10);
+  ctx.lineTo(bkX + BW - 10, CV_H - 10);
+  ctx.lineTo(bkX + BW, CV_H - 24);
+  ctx.lineTo(bkX + BW, liqTop - 12);
+  ctx.stroke();
+  // rim
+  ctx.strokeStyle = 'rgba(148,163,184,0.6)';
+  ctx.beginPath();
+  ctx.moveTo(bkX - 6, liqTop - 12);
+  ctx.lineTo(bkX + BW + 6, liqTop - 12);
+  ctx.stroke();
+  // graduation
+  ctx.strokeStyle = 'rgba(148,163,184,0.35)';
+  ctx.lineWidth = 1;
+  for (let g = 1; g <= 3; g++) {
+    const gy = (CV_H - 24) - g * (LIQ_H / 4);
+    ctx.beginPath();
+    ctx.moveTo(bkX + BW - 16, gy);
+    ctx.lineTo(bkX + BW - 4, gy);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(100,116,139,0.5)';
+    ctx.font = '8.5px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText((g * 50) + ' mL', bkX + BW - 18, gy + 3);
+  }
+  ctx.restore();
+}
+
+function drawLiquid(bkX, pure, now) {
+  const liqTop = CV_H - 24 - LIQ_H;
+  const t = pure ? 0 : Math.min(1, m * i_val / 8);
+  const r = Math.round(191 - t * 80), g2 = Math.round(219 - t * 60), b = Math.round(254 - t * 20);
+  const grad = ctx.createLinearGradient(bkX, liqTop, bkX, CV_H - 24);
+  grad.addColorStop(0, `rgba(${r},${g2},${b},0.45)`);
+  grad.addColorStop(1, `rgba(${Math.round(r*.75)},${Math.round(g2*.75)},${Math.round(b*.9)},0.65)`);
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.roundRect(bkX + 2, liqTop, BW - 4, LIQ_H, [0, 0, 8, 8]);
+  ctx.fill();
+
+  // flame effect at bottom
+  const fGrad = ctx.createLinearGradient(bkX, CV_H - 24, bkX, CV_H - 24 - 30);
+  fGrad.addColorStop(0, 'rgba(251,146,60,0.35)');
+  fGrad.addColorStop(1, 'rgba(251,146,60,0)');
+  ctx.fillStyle = fGrad;
+  ctx.fillRect(bkX + 2, CV_H - 24 - 30, BW - 4, 30);
+
+  // surface wave
+  ctx.save();
+  ctx.strokeStyle = `rgba(${r},${g2},${b},0.8)`;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(bkX + 2, liqTop);
+  for (let x = bkX + 2; x <= bkX + BW - 2; x += 5)
+    ctx.lineTo(x, liqTop + Math.sin((x * 0.1) + now * 0.0014) * 1.8);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawFlame(bkX, now) {
+  const cx = bkX + BW / 2;
+  const base = CV_H - 6;
+  // simple animated flame
+  for (let f = 0; f < 3; f++) {
+    const flicker = Math.sin(now * 0.006 + f * 1.2) * 6;
+    const h = 18 + f * 5 + flicker;
+    const grad = ctx.createRadialGradient(cx, base - h, 2, cx, base, 12);
+    grad.addColorStop(0, f === 0 ? 'rgba(253,224,71,0.9)' : f === 1 ? 'rgba(251,146,60,0.7)' : 'rgba(239,68,68,0.5)');
+    grad.addColorStop(1, 'rgba(239,68,68,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.ellipse(cx + (f-1)*5, base - h/2, 8, h/2, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function moveParticle(p, now) {
+  const liqTop = CV_H - 24 - LIQ_H;
+  const t2 = now * 0.001 * p.speed;
+  p.x += p.vx + Math.sin(t2 + p.phase) * 0.3;
+  p.y += p.vy + Math.cos(t2 * 0.8 + p.phase) * 0.28;
+  // clamp inside beaker liquid
+  const L = p.bkX + 6, R = p.bkX + BW - 6;
+  const T = liqTop + 6, B = CV_H - 28;
+  if (p.x - p.r < L) { p.x = L + p.r; p.vx *= -1; }
+  if (p.x + p.r > R) { p.x = R - p.r; p.vx *= -1; }
+  if (p.y - p.r < T) { p.y = T + p.r; p.vy *= -1; }
+  if (p.y + p.r > B) { p.y = B - p.r; p.vy *= -1; }
+}
+
+function drawWaterP(p) {
+  ctx.save();
+  ctx.fillStyle = p.color;
+  ctx.strokeStyle = p.border;
+  ctx.lineWidth = 1;
+  ctx.globalAlpha = 0.72;
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+  ctx.font = '5.5px sans-serif';
+  ctx.fillStyle = '#1e3a8a';
+  ctx.globalAlpha = 0.6;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('H₂O', p.x, p.y);
+  ctx.restore();
+}
+
+function drawSoluteP(p) {
+  ctx.save();
+  ctx.fillStyle = p.color;
+  ctx.strokeStyle = p.border;
+  ctx.lineWidth = 1.2;
+  ctx.globalAlpha = 0.85;
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#7f1d1d';
+  ctx.font = `bold ${p.r * 1.3}px sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('X', p.x, p.y);
+  ctx.restore();
+}
+
+function spawnBubbles(now) {
+  // pure: frequent bubbles; solution: fewer (blocked by solute)
+  const rateP = 0.12, rateS = Math.max(0.01, 0.12 / (1 + m * i_val * 0.7));
+  if (Math.random() < rateP) { const b = makeBubble(beakers[0].x, true);  if (b) bubbles.push(b); }
+  if (Math.random() < rateS) { const b = makeBubble(beakers[1].x, false); if (b) bubbles.push(b); }
+}
+
+function drawBubble(b) {
+  ctx.save();
+  ctx.globalAlpha = b.alpha;
+  ctx.strokeStyle = 'rgba(200,220,255,0.85)';
+  ctx.lineWidth = 1.2;
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.beginPath();
+  ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+  ctx.fill(); ctx.stroke();
+  // highlight
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  ctx.beginPath();
+  ctx.arc(b.x - b.r*.3, b.y - b.r*.3, b.r*.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawLabel(bkX, label, sub) {
+  ctx.save();
+  ctx.font = 'bold 12px var(--sans, sans-serif)';
+  ctx.fillStyle = 'rgba(30,16,51,0.75)';
+  ctx.textAlign = 'center';
+  ctx.fillText(label, bkX + BW / 2, CV_H - 2);
+  if (sub) {
+    ctx.font = '10px sans-serif';
+    ctx.fillStyle = 'rgba(124,58,237,0.8)';
+    ctx.fillText(sub, bkX + BW / 2, 14);
+  }
+  ctx.restore();
+}
+
+function drawHotIndicator(bkX, pure) {
+  const liqTop = CV_H - 24 - LIQ_H;
+  const dTb = Kb * m * i_val;
+  const T   = pure ? '100,0°C' : (100 + dTb).toFixed(1).replace('.',',') + '°C';
+  const col = pure ? '#dc2626' : '#ea580c';
+  ctx.save();
+  ctx.fillStyle = col;
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(T, bkX + BW / 2, liqTop - 18);
+  ctx.restore();
+}
+
+function draw(now) {
+  ctx.clearRect(0, 0, CV_W, CV_H);
+
+  // background
+  ctx.fillStyle = '#f8f7ff';
+  ctx.fillRect(0, 0, CV_W, CV_H);
+
+  spawnBubbles(now);
+
+  beakers.forEach((bk, bi) => {
+    drawLiquid(bk.x, bk.isPure, now);
+
+    // particles
+    if (bk.isPure) {
+      waterParticles.filter(p => p.bkX === bk.x).forEach(p => { moveParticle(p, now); drawWaterP(p); });
+    } else {
+      waterParticles.filter(p => p.bkX === bk.x).forEach(p => { moveParticle(p, now); drawWaterP(p); });
+      soluteParticles.forEach(p => { moveParticle(p, now); drawSoluteP(p); });
+    }
+
+    // bubbles
+    bubbles = bubbles.filter(b => b.bkX === bk.x ? true : true); // keep all, filter below
+    drawBeakerOutline(bk.x);
+    drawFlame(bk.x, now);
+    drawHotIndicator(bk.x, bk.isPure);
+    drawLabel(bk.x, bk.label, bi === 0 ? '' : '');
+  });
+
+  // move & draw bubbles
+  bubbles = bubbles.filter(b => {
+    b.x += b.vx; b.y += b.vy; b.alpha -= 0.005;
+    const liqTop = CV_H - 24 - LIQ_H;
+    return b.y + b.r > liqTop && b.alpha > 0.05;
+  });
+  bubbles.forEach(drawBubble);
+
+  requestAnimationFrame(draw);
+}
+
+// ── Boot
+initSim();
+refreshSolute();
+onCtrl();
+buildProgressDots();
+renderQuestion();
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>

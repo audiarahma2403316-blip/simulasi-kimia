@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi Sifat Koligatif Larutan</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --surface2: #f0ede8;
+    --border: #e2ddd6;
+    --text: #1a1814;
+    --text2: #6b6560;
+    --text3: #a09892;
+    --accent: #c8562a;
+    --accent-light: #fdf0eb;
+    --accent-mid: #e8845a;
+    --blue: #2a5fc8;
+    --blue-light: #ebf0fd;
+    --green: #2a7a4a;
+    --green-light: #ebf7f0;
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--text);
+    color: #fff;
+    padding: 28px 40px 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .header-icon {
+    width: 52px; height: 52px;
+    background: var(--accent);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+  }
+
+  header h1 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+  }
+
+  header p {
+    font-size: 13px;
+    color: #9e9890;
+    margin-top: 4px;
+  }
+
+  .header-pills {
+    margin-top: 10px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .hpill {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid #3a3830;
+    color: #c8c2b8;
+    font-family: var(--mono);
+  }
+
+  /* ── TABS ── */
+  .tabs-wrap {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    padding: 14px 20px;
+    font-family: var(--sans);
+    font-size: 13.5px;
+    font-weight: 400;
+    color: var(--text2);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color .2s, border-color .2s;
+  }
+
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    color: var(--accent);
+    font-weight: 500;
+    border-bottom-color: var(--accent);
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .main {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 0;
+    min-height: calc(100vh - 160px);
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 28px 28px;
+  }
+
+  .sidebar-section {
+    margin-bottom: 28px;
+  }
+
+  .sidebar-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 14px;
+    font-family: var(--mono);
+  }
+
+  /* sliders */
+  .ctrl-row {
+    margin-bottom: 16px;
+  }
+
+  .ctrl-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+  }
+
+  .ctrl-name {
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .ctrl-val {
+    font-size: 13px;
+    font-family: var(--mono);
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(200,86,42,.4);
+  }
+
+  input[type=range]::-moz-range-thumb {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 1px 4px rgba(200,86,42,.4);
+  }
+
+  /* select */
+  .styled-select {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    cursor: pointer;
+    outline: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6560' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+  }
+
+  .styled-select:focus { border-color: var(--accent); }
+
+  /* toggle */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .toggle-row:last-child { border-bottom: none; }
+
+  .toggle-label { font-size: 13px; color: var(--text); }
+
+  .toggle {
+    position: relative;
+    width: 36px; height: 20px;
+  }
+
+  .toggle input { opacity: 0; width: 0; height: 0; }
+
+  .toggle-slider {
+    position: absolute; inset: 0;
+    background: var(--border);
+    border-radius: 10px;
+    transition: .2s;
+    cursor: pointer;
+  }
+
+  .toggle-slider::before {
+    content: '';
+    position: absolute;
+    width: 14px; height: 14px;
+    left: 3px; top: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: .2s;
+  }
+
+  .toggle input:checked + .toggle-slider { background: var(--accent); }
+  .toggle input:checked + .toggle-slider::before { transform: translateX(16px); }
+
+  /* formula box */
+  .formula-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text2);
+    line-height: 1.8;
+  }
+
+  .formula-hi { color: var(--accent); font-weight: 500; }
+
+  /* ── CONTENT AREA ── */
+  .content {
+    padding: 28px 32px;
+  }
+
+  /* tabs content */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── METRIC CARDS ── */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+    border-radius: 3px 0 0 3px;
+  }
+
+  .metric-card.blue::before { background: var(--blue); }
+  .metric-card.green::before { background: var(--green); }
+  .metric-card.neutral::before { background: var(--text3); }
+
+  .metric-tag {
+    font-size: 10px;
+    font-family: var(--mono);
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+
+  .metric-formula {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--accent);
+    margin-bottom: 8px;
+    opacity: 0.8;
+  }
+
+  .metric-card.blue .metric-formula { color: var(--blue); }
+  .metric-card.green .metric-formula { color: var(--green); }
+
+  .metric-main {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    margin-bottom: 2px;
+  }
+
+  .metric-delta {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    transition: all .3s;
+  }
+
+  .metric-unit {
+    font-size: 14px;
+    color: var(--text2);
+    font-weight: 400;
+  }
+
+  .metric-abs {
+    font-size: 12px;
+    color: var(--text3);
+    font-family: var(--mono);
+    margin-top: 2px;
+  }
+
+  /* ── VIS SECTION ── */
+  .vis-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .vis-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .vis-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .vis-sub {
+    font-size: 12px;
+    color: var(--text3);
+    margin-left: auto;
+    font-family: var(--mono);
+  }
+
+  .vis-body { padding: 20px; }
+
+  /* thermometer comparison */
+  .thermo-wrap {
+    display: flex;
+    gap: 32px;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 16px 0;
+  }
+
+  .thermo-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .thermo-label {
+    font-size: 12px;
+    color: var(--text2);
+    text-align: center;
+    max-width: 80px;
+    line-height: 1.3;
+  }
+
+  .thermo-tube {
+    width: 32px;
+    height: 120px;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--bg);
+    position: relative;
+  }
+
+  .thermo-fill {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    border-radius: 0 0 14px 14px;
+    transition: height .5s cubic-bezier(.4,0,.2,1);
+  }
+
+  .thermo-val {
+    font-size: 12px;
+    font-family: var(--mono);
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  /* bar chart for osmotic pressure */
+  .bar-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .bar-name {
+    font-size: 12px;
+    color: var(--text2);
+    width: 90px;
+    flex-shrink: 0;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 22px;
+    background: var(--bg);
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width .5s cubic-bezier(.4,0,.2,1);
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+  }
+
+  .bar-fill span {
+    font-size: 11px;
+    font-family: var(--mono);
+    font-weight: 500;
+    color: #fff;
+    white-space: nowrap;
+  }
+
+  /* particle canvas */
+  canvas#particles {
+    width: 100%;
+    height: 140px;
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    display: block;
+  }
+
+  /* ── INFO TAB ── */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  .info-card h3 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .info-icon {
+    width: 26px; height: 26px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .info-card p {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.6;
+    margin-bottom: 10px;
+  }
+
+  .info-formula {
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text);
+    border-left: 3px solid var(--accent);
+  }
+
+  /* ── QUESTIONS TAB ── */
+  .q-list { display: flex; flex-direction: column; gap: 16px; }
+
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  .q-num {
+    font-size: 10px;
+    font-family: var(--mono);
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .q-text {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .q-input {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-family: var(--sans);
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg);
+    resize: vertical;
+    min-height: 80px;
+    outline: none;
+    transition: border-color .2s;
+  }
+
+  .q-input:focus { border-color: var(--accent); }
+
+  /* ── BADGE ── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .badge-orange { background: var(--accent-light); color: var(--accent); }
+  .badge-blue   { background: var(--blue-light);   color: var(--blue); }
+  .badge-green  { background: var(--green-light);  color: var(--green); }
+  .badge-gray   { background: var(--surface2);     color: var(--text2); }
+
+  /* ── FOOTER NOTE ── */
+  .footer-note {
+    margin-top: 24px;
+    padding: 14px 18px;
+    background: var(--accent-light);
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--accent);
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    header { padding: 20px; }
+    .tabs-wrap { padding: 0 16px; }
+    .main { grid-template-columns: 1fr; }
+    .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+    .content { padding: 20px 16px; }
+    .metrics-grid { grid-template-columns: 1fr; }
+    .info-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-icon">⚗️</div>
+  <div>
+    <h1>Simulasi Sifat Koligatif Larutan</h1>
+    <p>Kimia SMA Kelas XII &nbsp;·&nbsp; Modul Interaktif</p>
+    <div class="header-pills">
+      <span class="hpill">Kenaikan Titik Didih</span>
+      <span class="hpill">Penurunan Titik Beku</span>
+      <span class="hpill">Tekanan Osmotik</span>
+      <span class="hpill">Penurunan Tekanan Uap</span>
+    </div>
+  </div>
+</header>
+
+<div class="tabs-wrap">
+  <button class="tab-btn active" onclick="switchTab('simulasi', this)">⚗️ Simulasi</button>
+  <button class="tab-btn" onclick="switchTab('konsep', this)">📖 Konsep & Rumus</button>
+  <button class="tab-btn" onclick="switchTab('pertanyaan', this)">✍️ Pertanyaan Refleksi</button>
+</div>
+
+<div class="main">
+
+  <!-- ═══ SIDEBAR ═══ -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Parameter Larutan</div>
+
+      <div class="ctrl-row">
+        <div class="ctrl-header">
+          <span class="ctrl-name">Molalitas (m)</span>
+          <span class="ctrl-val" id="val-molal">1.0 mol/kg</span>
+        </div>
+        <input type="range" min="0" max="5" step="0.1" value="1" id="sl-molal" oninput="update()">
+      </div>
+
+      <div class="ctrl-row">
+        <div class="ctrl-header">
+          <span class="ctrl-name">Volume larutan</span>
+          <span class="ctrl-val" id="val-vol">1.0 L</span>
+        </div>
+        <input type="range" min="0.1" max="3" step="0.1" value="1" id="sl-vol" oninput="update()">
+      </div>
+
+      <div class="ctrl-row" style="margin-top:18px;">
+        <div class="sidebar-label" style="margin-bottom:8px;">Zat Terlarut</div>
+        <select class="styled-select" id="sel-zat" onchange="update()">
+          <option value="1">Glukosa · C₆H₁₂O₆ (non-elektrolit)</option>
+          <option value="2">NaCl (elektrolit kuat, i = 2)</option>
+          <option value="3">CaCl₂ (elektrolit kuat, i = 3)</option>
+          <option value="1.8">CH₃COOH (elektrolit lemah, i ≈ 1.8)</option>
+          <option value="2.7">AlCl₃ (elektrolit kuat, i = 4→2.7)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Tampilan</div>
+      <div class="toggle-row">
+        <span class="toggle-label">Animasi partikel</span>
+        <label class="toggle">
+          <input type="checkbox" id="tog-particle" checked onchange="toggleParticle()">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="toggle-row">
+        <span class="toggle-label">Tampilkan rumus</span>
+        <label class="toggle">
+          <input type="checkbox" id="tog-formula" checked onchange="toggleFormula()">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="sidebar-section" id="formula-box-wrap">
+      <div class="sidebar-label">Rumus yang Digunakan</div>
+      <div class="formula-box" id="formula-display">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">Konstanta Air (Pelarut)</div>
+      <div class="formula-box">
+        Kb = <span class="formula-hi">0.512</span> °C·kg/mol<br>
+        Kf = <span class="formula-hi">1.860</span> °C·kg/mol<br>
+        P₀ = <span class="formula-hi">23.8</span> mmHg (25°C)<br>
+        R  = <span class="formula-hi">0.0821</span> L·atm/mol·K<br>
+        T  = <span class="formula-hi">298</span> K (25°C)
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══ MAIN CONTENT ═══ -->
+  <main class="content">
+
+    <!-- ── TAB SIMULASI ── -->
+    <div class="tab-content active" id="tab-simulasi">
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-tag">Kenaikan Titik Didih</div>
+          <div class="metric-formula">ΔTb = Kb × m × i</div>
+          <div class="metric-main">
+            <span class="metric-delta" id="m-dtb">0.51</span>
+            <span class="metric-unit">°C</span>
+          </div>
+          <div class="metric-abs">Titik didih larutan: <strong id="m-tb">100.51°C</strong></div>
+        </div>
+
+        <div class="metric-card blue">
+          <div class="metric-tag">Penurunan Titik Beku</div>
+          <div class="metric-formula" style="color:var(--blue);">ΔTf = Kf × m × i</div>
+          <div class="metric-main">
+            <span class="metric-delta" id="m-dtf" style="color:var(--blue)">1.86</span>
+            <span class="metric-unit">°C</span>
+          </div>
+          <div class="metric-abs">Titik beku larutan: <strong id="m-tf">−1.86°C</strong></div>
+        </div>
+
+        <div class="metric-card green">
+          <div class="metric-tag">Tekanan Osmotik</div>
+          <div class="metric-formula" style="color:var(--green);">π = i × M × R × T</div>
+          <div class="metric-main">
+            <span class="metric-delta" id="m-pi" style="color:var(--green)">24.5</span>
+            <span class="metric-unit">atm</span>
+          </div>
+          <div class="metric-abs">M ≈ m (larutan encer)</div>
+        </div>
+
+        <div class="metric-card neutral">
+          <div class="metric-tag">Penurunan Tekanan Uap</div>
+          <div class="metric-formula" style="color:var(--text3);">ΔP = P₀ × X<sub>terlarut</sub></div>
+          <div class="metric-main">
+            <span class="metric-delta" id="m-dp" style="color:var(--text2)">0.42</span>
+            <span class="metric-unit">mmHg</span>
+          </div>
+          <div class="metric-abs">Tekanan uap larutan: <strong id="m-pv">23.38 mmHg</strong></div>
+        </div>
+      </div>
+
+      <!-- Thermometer vis -->
+      <div class="vis-section">
+        <div class="vis-header">
+          <span class="vis-title">📊 Perbandingan Titik Didih &amp; Titik Beku</span>
+          <span class="vis-sub" id="vis-sub-label">m = 1.0 mol/kg</span>
+        </div>
+        <div class="vis-body">
+          <div class="thermo-wrap">
+            <div class="thermo-item">
+              <div class="thermo-label">Air murni<br><small>(pelarut)</small></div>
+              <div class="thermo-tube">
+                <div class="thermo-fill" id="tf-pure-hot" style="background:#e8593c;height:50%;"></div>
+              </div>
+              <div class="thermo-val">100.00°C</div>
+            </div>
+            <div class="thermo-item">
+              <div class="thermo-label">Larutan<br><small>(titik didih)</small></div>
+              <div class="thermo-tube">
+                <div class="thermo-fill" id="tf-sol-hot" style="background:#e8593c;"></div>
+              </div>
+              <div class="thermo-val" id="tv-tb">100.51°C</div>
+            </div>
+            <div style="width:1px;height:80px;background:var(--border);align-self:center;"></div>
+            <div class="thermo-item">
+              <div class="thermo-label">Air murni<br><small>(pelarut)</small></div>
+              <div class="thermo-tube">
+                <div class="thermo-fill" id="tf-pure-cold" style="background:#2a5fc8;height:50%;"></div>
+              </div>
+              <div class="thermo-val">0.00°C</div>
+            </div>
+            <div class="thermo-item">
+              <div class="thermo-label">Larutan<br><small>(titik beku)</small></div>
+              <div class="thermo-tube">
+                <div class="thermo-fill" id="tf-sol-cold" style="background:#2a5fc8;"></div>
+              </div>
+              <div class="thermo-val" id="tv-tf">−1.86°C</div>
+            </div>
+          </div>
+          <p style="font-size:12px;color:var(--text3);text-align:center;margin-top:4px;">
+            Tinggi kolom = relatif terhadap titik air murni. Larutan didih lebih tinggi, beku lebih rendah.
+          </p>
+        </div>
+      </div>
+
+      <!-- Osmotic pressure bar -->
+      <div class="vis-section">
+        <div class="vis-header">
+          <span class="vis-title">🫧 Perbandingan Tekanan Osmotik (π)</span>
+          <span class="vis-sub">Zat terlarut berbeda, m sama</span>
+        </div>
+        <div class="vis-body">
+          <div class="bar-wrap" id="bar-wrap">
+            <!-- filled by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Particle animation -->
+      <div class="vis-section">
+        <div class="vis-header">
+          <span class="vis-title">🔬 Model Partikel Larutan</span>
+          <span class="vis-sub" id="particle-sub">Konsentrasi rendah</span>
+        </div>
+        <div class="vis-body" style="padding:12px;">
+          <canvas id="particles"></canvas>
+          <p style="font-size:12px;color:var(--text3);margin-top:8px;">
+            🔵 Partikel pelarut (air) &nbsp;&nbsp; 🔴 Partikel zat terlarut. Semakin tinggi molalitas, semakin rapat partikel terlarut.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── TAB KONSEP ── -->
+    <div class="tab-content" id="tab-konsep">
+      <div class="info-grid">
+
+        <div class="info-card">
+          <h3>
+            <div class="info-icon" style="background:#fdf0eb;">🌡️</div>
+            Kenaikan Titik Didih (ΔTb)
+          </h3>
+          <p>Penambahan zat terlarut meningkatkan titik didih larutan. Partikel zat terlarut menghambat penguapan molekul pelarut, sehingga diperlukan suhu lebih tinggi untuk mencapai tekanan uap = tekanan atmosfer.</p>
+          <div class="info-formula">ΔTb = Kb × m × i<br><br>
+            Kb air = 0.512 °C·kg/mol<br>
+            m = molalitas (mol/kg)<br>
+            i = faktor van't Hoff
+          </div>
+          <p style="margin-top:10px;font-size:12px;color:var(--text3);">Contoh: air laut mendidih pada ±100.3°C</p>
+        </div>
+
+        <div class="info-card">
+          <h3>
+            <div class="info-icon" style="background:#ebf0fd;">❄️</div>
+            Penurunan Titik Beku (ΔTf)
+          </h3>
+          <p>Larutan membeku pada suhu lebih rendah dari pelarut murni. Partikel terlarut mengacaukan susunan kristal pelarut, sehingga diperlukan suhu lebih rendah untuk membentuk padatan.</p>
+          <div class="info-formula">ΔTf = Kf × m × i<br><br>
+            Kf air = 1.86 °C·kg/mol<br>
+            Tf larutan = 0 − ΔTf
+          </div>
+          <p style="margin-top:10px;font-size:12px;color:var(--text3);">Aplikasi: antibeku radiator, garam di jalan bersalju</p>
+        </div>
+
+        <div class="info-card">
+          <h3>
+            <div class="info-icon" style="background:#ebf7f0;">🫧</div>
+            Tekanan Osmotik (π)
+          </h3>
+          <p>Tekanan minimum yang diperlukan untuk menghentikan osmosis. Air bergerak dari larutan encer ke larutan pekat melalui membran semipermeabel.</p>
+          <div class="info-formula">π = i × M × R × T<br><br>
+            R = 0.0821 L·atm/mol·K<br>
+            T = suhu absolut (K)<br>
+            M = molaritas (mol/L)
+          </div>
+          <p style="margin-top:10px;font-size:12px;color:var(--text3);">Aplikasi: cairan infus isotonik, desalinasi air laut</p>
+        </div>
+
+        <div class="info-card">
+          <h3>
+            <div class="info-icon" style="background:#f7f5f0;">💨</div>
+            Penurunan Tekanan Uap (ΔP)
+          </h3>
+          <p>Tekanan uap larutan lebih rendah dari pelarut murni. Ini merupakan dasar dari semua sifat koligatif lainnya — partikel terlarut mengurangi fraksi mol pelarut di permukaan.</p>
+          <div class="info-formula">P = P₀ × X_pelarut<br>
+            ΔP = P₀ × X_terlarut<br><br>
+            X_terlarut = n_terlarut / n_total<br>
+            Hukum Raoult
+          </div>
+          <p style="margin-top:10px;font-size:12px;color:var(--text3);">Makin banyak partikel terlarut → tekanan uap makin turun</p>
+        </div>
+
+      </div>
+
+      <div class="footer-note">
+        <strong>Faktor van't Hoff (i):</strong> Untuk elektrolit kuat, i ≈ jumlah ion yang dihasilkan satu satuan rumus. NaCl → Na⁺ + Cl⁻, i = 2. CaCl₂ → Ca²⁺ + 2Cl⁻, i = 3. Non-elektrolit (glukosa, urea) tidak terionisasi, i = 1. Elektrolit lemah memiliki i antara 1 dan jumlah ion teoritis karena ionisasi tidak sempurna.
+      </div>
+    </div>
+
+    <!-- ── TAB PERTANYAAN ── -->
+    <div class="tab-content" id="tab-pertanyaan">
+      <div class="q-list">
+
+        <div class="q-card">
+          <div class="q-num">Pertanyaan 1 · Konsep Dasar</div>
+          <div class="q-text">Mengapa sifat koligatif larutan hanya bergantung pada <em>jumlah</em> partikel zat terlarut, bukan pada jenis zatnya? Jelaskan menggunakan konsep tekanan uap dan fraksi mol!</div>
+          <textarea class="q-input" placeholder="Tulis jawabanmu di sini..."></textarea>
+        </div>
+
+        <div class="q-card">
+          <div class="q-num">Pertanyaan 2 · Analisis Data Simulasi</div>
+          <div class="q-text">Dari simulasi, amati bahwa larutan NaCl 1 molal memiliki ΔTf dua kali lebih besar dari larutan glukosa 1 molal. Jelaskan mengapa hal ini terjadi menggunakan konsep faktor van't Hoff (i)!</div>
+          <textarea class="q-input" placeholder="Tulis jawabanmu di sini..."></textarea>
+        </div>
+
+        <div class="q-card">
+          <div class="q-num">Pertanyaan 3 · Aplikasi Kehidupan Nyata</div>
+          <div class="q-text">Seorang petani menaburkan garam di sekitar tanaman gulma. Berdasarkan konsep tekanan osmotik, jelaskan apa yang terjadi pada sel-sel tanaman gulma tersebut dan mengapa garam bisa mematikan tanaman!</div>
+          <textarea class="q-input" placeholder="Tulis jawabanmu di sini..."></textarea>
+        </div>
+
+        <div class="q-card">
+          <div class="q-num">Pertanyaan 4 · Grafik &amp; Interpretasi</div>
+          <div class="q-text">Gunakan simulasi untuk mengumpulkan data: catat nilai ΔTb pada m = 1, 2, 3, 4, dan 5 mol/kg untuk (a) glukosa dan (b) NaCl. Gambarkan grafiknya dan simpulkan hubungan matematis antara m dan ΔTb!</div>
+          <textarea class="q-input" placeholder="Catat data dan deskripsikan grafik..."></textarea>
+        </div>
+
+        <div class="q-card">
+          <div class="q-num">Pertanyaan 5 · Evaluasi Kritis</div>
+          <div class="q-text">Larutan asam asetat (elektrolit lemah) memiliki i ≈ 1.8, bukan 1 maupun 2. Apa artinya ini secara kimia? Apa keterbatasan rumus ΔTb = Kb × m × i jika digunakan untuk elektrolit lemah pada konsentrasi sangat tinggi?</div>
+          <textarea class="q-input" placeholder="Tulis analisismu..."></textarea>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ── State
+const Kb = 0.512, Kf = 1.86, P0 = 23.8, R = 0.0821, T = 298;
+let showParticles = true;
+let animFrame;
+
+// ── Tab switch
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+}
+
+// ── Toggle
+function toggleParticle() {
+  showParticles = document.getElementById('tog-particle').checked;
+  if (!showParticles) {
+    cancelAnimationFrame(animFrame);
+    const cv = document.getElementById('particles');
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, cv.width, cv.height);
+  } else {
+    initParticles();
+  }
+}
+
+function toggleFormula() {
+  document.getElementById('formula-box-wrap').style.display =
+    document.getElementById('tog-formula').checked ? '' : 'none';
+}
+
+// ── Main update
+function update() {
+  const m = parseFloat(document.getElementById('sl-molal').value);
+  const i = parseFloat(document.getElementById('sel-zat').value);
+  const V = parseFloat(document.getElementById('sl-vol').value);
+
+  document.getElementById('val-molal').textContent = m.toFixed(1) + ' mol/kg';
+  document.getElementById('val-vol').textContent = V.toFixed(1) + ' L';
+
+  const dTb = (Kb * m * i);
+  const dTf = (Kf * m * i);
+  const pi  = (i * m * R * T);
+  const xSolute = (m * i * 18) / (1000 + m * i * 18);
+  const dP  = (P0 * xSolute);
+  const Pv  = P0 - dP;
+
+  document.getElementById('m-dtb').textContent = dTb.toFixed(2);
+  document.getElementById('m-tb').textContent  = (100 + dTb).toFixed(2) + '°C';
+  document.getElementById('m-dtf').textContent = dTf.toFixed(2);
+  document.getElementById('m-tf').textContent  = '−' + dTf.toFixed(2) + '°C';
+  document.getElementById('m-pi').textContent  = pi.toFixed(1);
+  document.getElementById('m-dp').textContent  = dP.toFixed(3);
+  document.getElementById('m-pv').textContent  = Pv.toFixed(2) + ' mmHg';
+
+  document.getElementById('vis-sub-label').textContent = 'm = ' + m.toFixed(1) + ' mol/kg';
+
+  // Thermometer heights
+  const baseH = 50;
+  const solHot  = Math.min(92, baseH + dTb * 7);
+  const solCold = Math.max(8,  baseH - dTf * 5);
+  document.getElementById('tf-pure-hot').style.height  = baseH + '%';
+  document.getElementById('tf-sol-hot').style.height   = solHot + '%';
+  document.getElementById('tf-pure-cold').style.height = baseH + '%';
+  document.getElementById('tf-sol-cold').style.height  = solCold + '%';
+  document.getElementById('tv-tb').textContent = (100 + dTb).toFixed(2) + '°C';
+  document.getElementById('tv-tf').textContent = '−' + dTf.toFixed(2) + '°C';
+
+  // Bars (compare i at current m)
+  const substances = [
+    { name: 'Glukosa (i=1)', i: 1, color: '#a09892' },
+    { name: 'NaCl (i=2)',    i: 2, color: '#c8562a' },
+    { name: 'CaCl₂ (i=3)',  i: 3, color: '#2a5fc8' },
+  ];
+  const maxPi = Kf * m * 3 + 1;
+  const barWrap = document.getElementById('bar-wrap');
+  barWrap.innerHTML = '';
+  substances.forEach(s => {
+    const val = (s.i * m * R * T);
+    const pct = Math.min(98, (val / Math.max(1, i * m * R * T * 1.2)) * 100);
+    const el = document.createElement('div');
+    el.className = 'bar-row';
+    el.innerHTML = `
+      <div class="bar-name">${s.name}</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${pct}%;background:${s.color};">
+          <span>${val.toFixed(1)} atm</span>
+        </div>
+      </div>`;
+    barWrap.appendChild(el);
+  });
+
+  // Formula
+  document.getElementById('formula-display').innerHTML =
+    `<span class="formula-hi">ΔTb</span> = ${Kb} × ${m.toFixed(1)} × ${i}<br>` +
+    `&nbsp;&nbsp;&nbsp;= <span class="formula-hi">${dTb.toFixed(3)} °C</span><br><br>` +
+    `<span class="formula-hi">ΔTf</span> = ${Kf} × ${m.toFixed(1)} × ${i}<br>` +
+    `&nbsp;&nbsp;&nbsp;= <span class="formula-hi">${dTf.toFixed(3)} °C</span><br><br>` +
+    `<span class="formula-hi">π</span> = ${i} × ${m.toFixed(1)} × 0.0821 × 298<br>` +
+    `&nbsp;&nbsp;= <span class="formula-hi">${pi.toFixed(2)} atm</span>`;
+
+  // Particle label
+  const labels = ['Konsentrasi sangat rendah','Konsentrasi rendah','Konsentrasi sedang','Konsentrasi tinggi','Konsentrasi sangat tinggi'];
+  document.getElementById('particle-sub').textContent = labels[Math.min(4, Math.floor(m))];
+
+  // Rebuild particles
+  if (showParticles) {
+    cancelAnimationFrame(animFrame);
+    initParticles();
+  }
+}
+
+// ── Particle animation
+let particles = [];
+
+function initParticles() {
+  const m = parseFloat(document.getElementById('sl-molal').value);
+  const i = parseFloat(document.getElementById('sel-zat').value);
+  const cv = document.getElementById('particles');
+  const W = cv.offsetWidth || 500;
+  const H = 140;
+  cv.width  = W * window.devicePixelRatio;
+  cv.height = H * window.devicePixelRatio;
+  cv.style.width  = W + 'px';
+  cv.style.height = H + 'px';
+
+  const totalSolute = Math.round(m * i * 8);
+  const totalSolvent = Math.max(8, 60 - totalSolute);
+
+  particles = [];
+  for (let k = 0; k < totalSolvent + totalSolute; k++) {
+    particles.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: k < totalSolvent ? 5 : 4,
+      vx: (Math.random() - .5) * 1.2,
+      vy: (Math.random() - .5) * 1.2,
+      solute: k >= totalSolvent,
+      color: k < totalSolvent ? '#2a5fc8' : '#c8562a',
+      alpha: k < totalSolvent ? 0.55 : 0.85,
+    });
+  }
+  drawParticles(cv, W, H);
+}
+
+function drawParticles(cv, W, H) {
+  const ctx = cv.getContext('2d');
+  const dpr = window.devicePixelRatio;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < p.r || p.x > W - p.r) p.vx *= -1;
+    if (p.y < p.r || p.y > H - p.r) p.vy *= -1;
+
+    ctx.save();
+    ctx.globalAlpha = p.alpha;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x * dpr, p.y * dpr, p.r * dpr, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  if (showParticles) {
+    animFrame = requestAnimationFrame(() => drawParticles(cv, W, H));
+  }
+}
+
+// ── Init
+update();
+</script>
+</body>
+</html>

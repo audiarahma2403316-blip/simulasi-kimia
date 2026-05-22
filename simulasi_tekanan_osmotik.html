@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi Tekanan Osmotik</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f0fdf4;
+  --surface: #ffffff;
+  --border: #bbf7d0;
+  --border2: #d1fae5;
+  --text: #052e16;
+  --text2: #166534;
+  --text3: #6ee7b7;
+  --accent: #059669;
+  --accent2: #047857;
+  --accent-light: #ecfdf5;
+  --teal: #0d9488;
+  --teal-light: #f0fdfa;
+  --blue: #2563eb;
+  --blue-light: #eff6ff;
+  --amber: #d97706;
+  --amber-light: #fffbeb;
+  --red: #dc2626;
+  --red-light: #fff1f2;
+  --green: #16a34a;
+  --green-light: #f0fdf4;
+  --purple: #7c3aed;
+  --water-pure: rgba(147,210,255,0.55);
+  --water-sol: rgba(52,144,220,0.65);
+  --sans: 'Nunito', sans-serif;
+  --body: 'Nunito Sans', sans-serif;
+  --r: 16px; --r-sm: 10px;
+  --shadow: 0 4px 24px rgba(5,150,105,.10), 0 1px 4px rgba(0,0,0,.05);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--body);background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* HEADER */
+.page-header{background:linear-gradient(135deg,#064e3b 0%,#065f46 50%,#059669 100%);padding:28px 40px 24px;color:#fff;}
+.page-header h1{font-family:var(--sans);font-size:23px;font-weight:900;letter-spacing:-.4px;margin-bottom:4px;}
+.page-header .sub{font-size:13px;opacity:.72;}
+.header-chips{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap;}
+.hchip{font-size:11px;padding:3px 11px;border-radius:20px;border:1px solid rgba(255,255,255,.25);color:rgba(255,255,255,.88);font-family:var(--sans);font-weight:600;}
+
+/* INSTRUCTION */
+.instr-card{margin:22px 32px 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);}
+.instr-head{background:#ecfdf5;border-bottom:1px solid #a7f3d0;padding:12px 20px;display:flex;align-items:center;gap:8px;font-family:var(--sans);font-weight:800;font-size:13px;color:#065f46;}
+.instr-body{padding:14px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;}
+.instr-step{display:flex;gap:10px;align-items:flex-start;}
+.step-badge{width:23px;height:23px;border-radius:50%;background:var(--accent);color:#fff;font-family:var(--sans);font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;}
+.instr-step p{font-size:13px;color:var(--text2);line-height:1.55;}
+
+/* MAIN GRID */
+.main-wrap{margin:20px 32px;display:grid;grid-template-columns:1fr 360px;gap:20px;}
+
+/* SIM PANEL */
+.sim-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);}
+.panel-head{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.panel-title{font-family:var(--sans);font-weight:800;font-size:14px;color:var(--text);display:flex;align-items:center;gap:7px;}
+.panel-body{padding:18px;}
+
+/* CANVAS */
+.canvas-wrap{border-radius:var(--r-sm);overflow:hidden;border:1px solid var(--border);background:#f8fffe;}
+canvas#sim-cv{display:block;width:100%;}
+
+/* CONTROLS */
+.ctrl-section{margin-top:16px;display:flex;flex-direction:column;gap:14px;}
+.ctrl-row{display:flex;flex-direction:column;gap:6px;}
+.ctrl-header{display:flex;justify-content:space-between;align-items:baseline;}
+.ctrl-name{font-size:13px;font-weight:600;color:var(--text2);}
+.ctrl-val{font-family:var(--sans);font-weight:800;font-size:15px;color:var(--accent);}
+input[type=range]{-webkit-appearance:none;width:100%;height:5px;background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--pct,0%),var(--border) var(--pct,0%));border-radius:3px;outline:none;cursor:pointer;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--accent);box-shadow:0 1px 6px rgba(5,150,105,.45);cursor:pointer;}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--accent);border:none;cursor:pointer;}
+.select-styled{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg);color:var(--text);font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;outline:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23059669' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;}
+
+/* METRICS */
+.metrics-strip{margin:0 32px 18px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+.metric-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:14px 16px;position:relative;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.05);}
+.metric-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:4px 0 0 4px;}
+.mc-g::before{background:var(--accent);}
+.mc-t::before{background:var(--teal);}
+.mc-b::before{background:var(--blue);}
+.mc-a::before{background:var(--amber);}
+.metric-tag{font-size:10px;font-family:var(--sans);font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:#6ee7b7;margin-bottom:5px;}
+.metric-formula{font-size:10.5px;color:var(--accent);font-family:monospace;margin-bottom:6px;opacity:.85;}
+.mc-t .metric-formula{color:var(--teal);}
+.mc-b .metric-formula{color:var(--blue);}
+.mc-a .metric-formula{color:var(--amber);}
+.metric-big{font-family:var(--sans);font-size:24px;font-weight:900;letter-spacing:-.5px;transition:all .35s;}
+.metric-unit{font-size:12px;font-weight:400;color:#a7f3d0;margin-left:2px;}
+.metric-sub{font-size:11px;color:#a7f3d0;margin-top:3px;font-family:monospace;}
+
+/* SIDE PANEL */
+.side-panel{display:flex;flex-direction:column;gap:16px;}
+
+/* Info card */
+.info-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);}
+.info-card h3{font-family:var(--sans);font-weight:800;font-size:13px;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+.formula-box{background:var(--accent-light);border:1px solid #a7f3d0;border-radius:var(--r-sm);padding:12px 14px;font-family:monospace;font-size:13px;color:var(--text);line-height:2;}
+.fhi{color:var(--accent);font-weight:700;}
+.formula-live{margin-top:10px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:var(--r-sm);padding:10px 14px;font-family:monospace;font-size:12.5px;color:var(--text2);line-height:1.9;}
+.flo{color:var(--teal);font-weight:700;}
+
+/* Osmosis indicator */
+.osmo-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);}
+.osmo-card h3{font-family:var(--sans);font-weight:800;font-size:13px;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:6px;}
+.osmo-state{display:flex;flex-direction:column;gap:8px;}
+.osmo-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--bg);}
+.osmo-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.osmo-label{font-size:12.5px;font-weight:600;color:var(--text2);}
+.osmo-val{margin-left:auto;font-family:var(--sans);font-size:13px;font-weight:800;}
+.arrow-indicator{text-align:center;padding:10px;font-family:var(--sans);font-size:13px;font-weight:700;border-radius:var(--r-sm);border:1.5px solid;transition:all .4s;}
+.arrow-low{color:#0d9488;background:#f0fdfa;border-color:#99f6e4;}
+.arrow-mid{color:#d97706;background:#fffbeb;border-color:#fcd34d;}
+.arrow-high{color:#dc2626;background:#fff1f2;border-color:#fca5a5;}
+.h-diff-bar{height:8px;border-radius:4px;background:var(--border);overflow:hidden;margin-top:6px;}
+.h-diff-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--teal));transition:width .5s cubic-bezier(.4,0,.2,1);}
+
+/* QUIZ */
+.quiz-section{margin:0 32px 32px;}
+.quiz-header-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.quiz-header-bar h2{font-family:var(--sans);font-weight:900;font-size:18px;color:var(--text);display:flex;align-items:center;gap:8px;}
+.quiz-progress{display:flex;align-items:center;gap:10px;}
+.prog-label{font-size:12px;color:var(--text3);font-family:var(--sans);font-weight:600;}
+.prog-dots{display:flex;gap:5px;}
+.prog-dot{width:10px;height:10px;border-radius:50%;background:var(--border);transition:background .3s;}
+.prog-dot.done-correct{background:var(--green);}
+.prog-dot.done-wrong{background:var(--red);}
+.prog-dot.current{background:var(--accent);box-shadow:0 0 0 3px #a7f3d0;}
+
+.score-bar{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding:12px 18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);box-shadow:0 1px 4px rgba(0,0,0,.04);}
+.score-item{display:flex;align-items:center;gap:6px;font-family:var(--sans);font-size:13px;font-weight:700;}
+.score-dot{width:10px;height:10px;border-radius:50%;}
+.score-sep{width:1px;height:20px;background:var(--border);margin:0 4px;}
+.score-total{margin-left:auto;font-family:var(--sans);font-size:13px;font-weight:700;color:var(--accent);}
+
+.quiz-card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;}
+.quiz-card-head{background:linear-gradient(90deg,#064e3b 0%,#059669 100%);padding:18px 22px;}
+.q-badge{font-family:var(--sans);font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.72);margin-bottom:7px;}
+.q-text{font-family:var(--sans);font-size:17px;font-weight:800;color:#fff;line-height:1.45;}
+.q-formula-hint{margin-top:9px;font-size:12px;color:rgba(255,255,255,.72);font-family:monospace;background:rgba(0,0,0,.18);display:inline-block;padding:3px 10px;border-radius:6px;}
+
+.quiz-options{padding:18px 22px;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.opt-btn{display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:var(--r-sm);border:2px solid var(--border);background:var(--bg);cursor:pointer;transition:border-color .15s,background .15s,transform .1s,box-shadow .15s;text-align:left;font-family:var(--sans);}
+.opt-btn:hover:not(.locked){border-color:var(--accent);background:var(--accent-light);box-shadow:0 2px 10px rgba(5,150,105,.15);transform:translateY(-1px);}
+.opt-letter{width:32px;height:32px;border-radius:8px;background:var(--border2);display:flex;align-items:center;justify-content:center;font-family:var(--sans);font-size:14px;font-weight:900;color:var(--text2);flex-shrink:0;transition:background .2s,color .2s;}
+.opt-text{font-size:14px;font-weight:600;color:var(--text);line-height:1.35;}
+.opt-btn.selected{border-color:var(--accent);background:var(--accent-light);}
+.opt-btn.selected .opt-letter{background:var(--accent);color:#fff;}
+.opt-btn.correct{border-color:var(--green);background:var(--green-light);}
+.opt-btn.correct .opt-letter{background:var(--green);color:#fff;}
+.opt-btn.correct .opt-text{color:var(--green);}
+.opt-btn.wrong{border-color:var(--red);background:var(--red-light);}
+.opt-btn.wrong .opt-letter{background:var(--red);color:#fff;}
+.opt-btn.wrong .opt-text{color:var(--red);}
+.opt-btn.show-correct{border-color:var(--green);background:var(--green-light);}
+.opt-btn.show-correct .opt-letter{background:var(--green);color:#fff;}
+.opt-btn.locked{cursor:default;}
+
+.feedback-bar{margin:0 22px 14px;padding:12px 16px;border-radius:var(--r-sm);display:none;align-items:flex-start;gap:10px;font-family:var(--sans);font-size:13.5px;font-weight:600;line-height:1.5;}
+.feedback-bar.correct{display:flex;background:var(--green-light);border:1.5px solid #86efac;color:#14532d;}
+.feedback-bar.wrong{display:flex;background:var(--red-light);border:1.5px solid #fca5a5;color:#7f1d1d;}
+.feedback-icon{font-size:20px;flex-shrink:0;}
+
+.quiz-footer{padding:14px 22px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;}
+.btn-next{padding:10px 24px;background:var(--accent);color:#fff;border:none;border-radius:30px;font-family:var(--sans);font-weight:800;font-size:14px;cursor:pointer;transition:background .15s,transform .1s,box-shadow .15s;display:none;box-shadow:0 2px 10px rgba(5,150,105,.35);}
+.btn-next:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 4px 16px rgba(5,150,105,.4);}
+.btn-next.visible{display:inline-flex;align-items:center;gap:6px;}
+
+.result-screen{display:none;flex-direction:column;align-items:center;justify-content:center;padding:40px 30px;text-align:center;}
+.result-screen.visible{display:flex;}
+.result-emoji{font-size:60px;margin-bottom:12px;}
+.result-title{font-family:var(--sans);font-size:26px;font-weight:900;color:var(--text);margin-bottom:6px;}
+.result-sub{font-size:15px;color:var(--text2);margin-bottom:24px;}
+.result-score-big{font-family:var(--sans);font-size:52px;font-weight:900;color:var(--accent);background:var(--accent-light);border:2px solid #a7f3d0;width:130px;height:130px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:20px;}
+.result-breakdown{display:flex;gap:24px;margin-bottom:28px;}
+.rb-item{text-align:center;}
+.rb-val{font-family:var(--sans);font-size:28px;font-weight:900;}
+.rb-label{font-size:12px;color:#a7f3d0;font-weight:600;}
+.btn-retry{padding:12px 32px;background:var(--accent);color:#fff;border:none;border-radius:30px;font-family:var(--sans);font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 3px 14px rgba(5,150,105,.4);transition:background .15s,transform .1s;}
+.btn-retry:hover{background:var(--accent2);transform:translateY(-2px);}
+
+.legend{display:flex;justify-content:center;gap:18px;margin-top:10px;flex-wrap:wrap;}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text2);}
+.legend-dot{width:11px;height:11px;border-radius:50%;flex-shrink:0;}
+
+@media(max-width:860px){
+  .page-header,.instr-card,.main-wrap,.metrics-strip,.quiz-section{margin-left:14px;margin-right:14px;}
+  .main-wrap{grid-template-columns:1fr;}
+  .metrics-strip{grid-template-columns:repeat(2,1fr);}
+  .quiz-options{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="page-header">
+  <h1>🫧 Simulasi Tekanan Osmotik</h1>
+  <p class="sub">Sifat Koligatif Larutan · Hukum van't Hoff · Kimia SMA Kelas XII</p>
+  <div class="header-chips">
+    <span class="hchip">π = i·M·R·T</span>
+    <span class="hchip">R = 0,0821 L·atm/mol·K</span>
+    <span class="hchip">Osmosis · Membran Semipermeabel</span>
+  </div>
+</div>
+
+<!-- INSTRUCTION -->
+<div class="instr-card">
+  <div class="instr-head">📋 Petunjuk Kegiatan</div>
+  <div class="instr-body">
+    <div class="instr-step"><div class="step-badge">1</div>
+      <p>Perhatikan <strong>tabung U</strong> yang dipisahkan membran semipermeabel di tengah. Kiri berisi <strong>air murni</strong> (biru muda), kanan berisi <strong>larutan</strong> (biru tua).</p>
+    </div>
+    <div class="instr-step"><div class="step-badge">2</div>
+      <p>Air bergerak dari sisi encer (kiri) ke sisi pekat (kanan) melalui membran. Perhatikan <strong>ketinggian cairan</strong> di kedua sisi yang berbeda — itu adalah tekanan osmotik!</p>
+    </div>
+    <div class="instr-step"><div class="step-badge">3</div>
+      <p>Atur <strong>molaritas</strong> dan <strong>jenis zat terlarut</strong>. Semakin tinggi konsentrasi, semakin besar perbedaan ketinggian (Δh) dan tekanan osmotik (π).</p>
+    </div>
+    <div class="instr-step"><div class="step-badge">4</div>
+      <p>Setelah mengamati simulasi, kerjakan <strong>kuis pilihan ganda</strong> di bawah untuk menguji pemahamanmu!</p>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN GRID -->
+<div class="main-wrap">
+
+  <!-- Simulation -->
+  <div class="sim-panel">
+    <div class="panel-head">
+      <div class="panel-title">⚗️ Tabung U — Osmosis Interaktif</div>
+    </div>
+    <div class="panel-body">
+      <div class="canvas-wrap">
+        <canvas id="sim-cv" width="520" height="380"></canvas>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(147,210,255,0.8);border:1.5px solid #60a5fa;"></div>Air murni (H₂O)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:rgba(37,99,235,0.75);border:1.5px solid #1d4ed8;"></div>Larutan (air + zat terlarut)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f87171;border:1.5px solid #dc2626;"></div>Partikel zat terlarut</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#fbbf24;border:1.5px solid #d97706;"></div>Membran semipermeabel</div>
+      </div>
+      <div class="ctrl-section">
+        <div class="ctrl-row">
+          <div class="ctrl-header">
+            <span class="ctrl-name">Molaritas (M)</span>
+            <span class="ctrl-val" id="val-m">1,0 mol/L</span>
+          </div>
+          <input type="range" id="sl-m" min="0" max="3" step="0.05" value="1" oninput="onCtrl()">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:3px;"><span>0 mol/L</span><span>3 mol/L</span></div>
+        </div>
+        <div class="ctrl-row">
+          <div class="ctrl-header" style="margin-bottom:6px;">
+            <span class="ctrl-name">Jenis Zat Terlarut</span>
+            <span class="ctrl-val" id="val-i">i = 1</span>
+          </div>
+          <select class="select-styled" id="sel-zat" onchange="onCtrl()">
+            <option value="1">Glukosa — C₆H₁₂O₆ (non-elektrolit, i = 1)</option>
+            <option value="2">NaCl — garam dapur (elektrolit kuat, i = 2)</option>
+            <option value="3">CaCl₂ (elektrolit kuat, i = 3)</option>
+            <option value="1.8">CH₃COOH — asam asetat (elektrolit lemah, i ≈ 1,8)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="side-panel">
+
+    <!-- Osmosis state -->
+    <div class="osmo-card">
+      <h3>💧 Status Osmosis</h3>
+      <div class="osmo-state">
+        <div class="osmo-row">
+          <div class="osmo-dot" style="background:#60a5fa;"></div>
+          <div class="osmo-label">Sisi kiri (air murni)</div>
+          <div class="osmo-val" id="h-left" style="color:#2563eb;">↓ turun</div>
+        </div>
+        <div class="osmo-row">
+          <div class="osmo-dot" style="background:#1d4ed8;"></div>
+          <div class="osmo-label">Sisi kanan (larutan)</div>
+          <div class="osmo-val" id="h-right" style="color:#059669;">↑ naik</div>
+        </div>
+        <div class="arrow-indicator arrow-low" id="osmo-arrow">
+          💧 Air bergerak: kiri → kanan
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:600;color:var(--text2);margin-bottom:4px;">
+            <span>Perbedaan ketinggian (Δh)</span>
+            <span id="dh-val" style="color:var(--accent);">0 cm</span>
+          </div>
+          <div class="h-diff-bar"><div class="h-diff-fill" id="dh-fill" style="width:0%;"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Formula -->
+    <div class="info-card">
+      <h3>📐 Rumus Tekanan Osmotik</h3>
+      <div class="formula-box">
+        <span class="fhi">π</span> = i · M · R · T<br>
+        R = <span class="fhi">0,0821</span> L·atm/mol·K<br>
+        T = <span class="fhi">298</span> K (25°C)
+      </div>
+      <div class="formula-live" id="formula-live">
+        π = 1 × 1,0 × 0,0821 × 298<br>
+        &nbsp;&nbsp;= <span class="flo">24,47 atm</span>
+      </div>
+    </div>
+
+    <!-- Isotonic info -->
+    <div class="info-card">
+      <h3>🩺 Konteks Kehidupan</h3>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="padding:9px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--accent-light);">
+          <div style="font-size:11px;font-family:var(--sans);font-weight:700;color:var(--accent);margin-bottom:3px;">ISOTONIK (normal)</div>
+          <div style="font-size:12.5px;color:var(--text2);">π darah ≈ 7,65 atm · NaCl 0,9% · cairan infus</div>
+        </div>
+        <div style="padding:9px 12px;border-radius:var(--r-sm);border:1px solid #fde68a;background:#fffbeb;">
+          <div style="font-size:11px;font-family:var(--sans);font-weight:700;color:#d97706;margin-bottom:3px;">HIPOTONIK (encer)</div>
+          <div style="font-size:12.5px;color:var(--text2);">π larutan &lt; π darah → air masuk sel → sel membengkak (lisis)</div>
+        </div>
+        <div style="padding:9px 12px;border-radius:var(--r-sm);border:1px solid #fca5a5;background:#fff1f2;">
+          <div style="font-size:11px;font-family:var(--sans);font-weight:700;color:#dc2626;margin-bottom:3px;">HIPERTONIK (pekat)</div>
+          <div style="font-size:12.5px;color:var(--text2);">π larutan &gt; π darah → air keluar sel → sel mengerut (krenasi/plasmolisis)</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- METRICS -->
+<div class="metrics-strip">
+  <div class="metric-card mc-g">
+    <div class="metric-tag">Tekanan Osmotik</div>
+    <div class="metric-formula">π = i·M·R·T</div>
+    <div class="metric-big" style="color:var(--accent);" id="m-pi">24,47 <span class="metric-unit">atm</span></div>
+    <div class="metric-sub" id="m-pi-sub">setara 247,8 m air</div>
+  </div>
+  <div class="metric-card mc-t">
+    <div class="metric-tag">Molaritas (M)</div>
+    <div class="metric-formula">mol zat / L larutan</div>
+    <div class="metric-big" style="color:var(--teal);" id="m-mol">1,0 <span class="metric-unit">mol/L</span></div>
+    <div class="metric-sub" id="m-mol-sub">konsentrasi sedang</div>
+  </div>
+  <div class="metric-card mc-b">
+    <div class="metric-tag">Faktor van't Hoff</div>
+    <div class="metric-formula">i = jml ion / satuan</div>
+    <div class="metric-big" style="color:var(--blue);" id="m-i">1</div>
+    <div class="metric-sub" id="m-i-sub">non-elektrolit</div>
+  </div>
+  <div class="metric-card mc-a">
+    <div class="metric-tag">Perbedaan Tinggi (Δh)</div>
+    <div class="metric-formula">Δh ∝ π larutan</div>
+    <div class="metric-big" style="color:var(--amber);" id="m-dh">12,2 <span class="metric-unit">cm</span></div>
+    <div class="metric-sub">tinggi kolom cairan</div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="quiz-section">
+  <div class="quiz-header-bar">
+    <h2>🎯 Kuis Pilihan Ganda</h2>
+    <div class="quiz-progress">
+      <span class="prog-label" id="prog-label">1 / 7</span>
+      <div class="prog-dots" id="prog-dots"></div>
+    </div>
+  </div>
+  <div class="score-bar">
+    <div class="score-item"><div class="score-dot" style="background:var(--green);"></div><span style="color:var(--green);" id="sc-correct">0</span>&nbsp;Benar</div>
+    <div class="score-sep"></div>
+    <div class="score-item"><div class="score-dot" style="background:var(--red);"></div><span style="color:var(--red);" id="sc-wrong">0</span>&nbsp;Salah</div>
+    <div class="score-sep"></div>
+    <div class="score-item"><div class="score-dot" style="background:var(--text3);"></div><span style="color:var(--text3);" id="sc-remain">7</span>&nbsp;Sisa</div>
+    <div class="score-total" id="sc-pct">0%</div>
+  </div>
+
+  <div class="quiz-card" id="quiz-card">
+    <div class="quiz-card-head" id="quiz-card-head">
+      <div class="q-badge" id="q-badge">Soal 1 dari 7</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="q-formula-hint" id="q-hint" style="display:none;"></div>
+    </div>
+    <div class="quiz-options" id="quiz-options"></div>
+    <div class="feedback-bar" id="feedback-bar">
+      <span class="feedback-icon" id="fb-icon"></span>
+      <span id="fb-text"></span>
+    </div>
+    <div class="quiz-footer">
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">Soal Berikutnya →</button>
+    </div>
+    <div class="result-screen" id="result-screen">
+      <div class="result-emoji" id="res-emoji">🏆</div>
+      <div class="result-title" id="res-title">Hasil Kuis</div>
+      <div class="result-sub"   id="res-sub">Selesai!</div>
+      <div class="result-score-big" id="res-score">0%</div>
+      <div class="result-breakdown">
+        <div class="rb-item"><div class="rb-val" style="color:var(--green);" id="res-correct">0</div><div class="rb-label">Benar</div></div>
+        <div class="rb-item"><div class="rb-val" style="color:var(--red);"   id="res-wrong">0</div><div class="rb-label">Salah</div></div>
+        <div class="rb-item"><div class="rb-val" style="color:var(--accent);" id="res-total">7</div><div class="rb-label">Total</div></div>
+      </div>
+      <button class="btn-retry" onclick="retryQuiz()">🔄 Ulangi Kuis</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════
+// QUIZ DATA
+// ══════════════════════════════
+const QUESTIONS = [
+  {
+    text: "Berapakah tekanan osmotik larutan glukosa 0,5 mol/L pada suhu 27°C? (R = 0,0821 L·atm/mol·K)",
+    hint: "π = i · M · R · T  ·  T(K) = 27 + 273 = 300 K  ·  glukosa: i = 1",
+    options: ["10,26 atm","12,32 atm","24,47 atm","6,16 atm"],
+    correct: 1,
+    explanation: "✅ Benar! π = 1 × 0,5 × 0,0821 × 300 = 12,315 ≈ 12,32 atm. T = 27 + 273 = 300 K, dan glukosa non-elektrolit sehingga i = 1.",
+    wrongExp: "❌ Kurang tepat. π = i × M × R × T = 1 × 0,5 × 0,0821 × 300 = 12,32 atm. Ingat T dalam Kelvin (27 + 273 = 300 K) dan glukosa i = 1.",
+  },
+  {
+    text: "Dalam tabung U, mengapa air murni mengalir menuju sisi larutan melalui membran semipermeabel?",
+    options: [
+      "Karena larutan memiliki suhu lebih tinggi",
+      "Karena air bergerak dari larutan dengan tekanan osmotik rendah (konsentrasi rendah) ke tekanan osmotik tinggi",
+      "Karena partikel zat terlarut menarik molekul air dari sisi murni",
+      "Karena membran hanya bisa dilalui oleh larutan pekat",
+    ],
+    correct: 1,
+    explanation: "✅ Benar! Osmosis adalah perpindahan pelarut (air) dari larutan ber-konsentrasi rendah (atau pelarut murni) ke larutan berkonsentrasi tinggi melalui membran semipermeabel, hingga tercapai kesetimbangan. Air murni memiliki tekanan osmotik lebih rendah dari larutan.",
+    wrongExp: "❌ Kurang tepat. Air bergerak dari sisi ber-konsentrasi rendah ke konsentrasi tinggi (bukan sebaliknya). Membran semipermeabel hanya bisa dilalui pelarut (air), bukan partikel terlarut.",
+  },
+  {
+    text: "Larutan NaCl 1 mol/L memiliki tekanan osmotik berapa pada 25°C? (R = 0,0821, T = 298 K, i = 2)",
+    hint: "π = i · M · R · T",
+    options: ["24,47 atm","48,93 atm","12,23 atm","36,70 atm"],
+    correct: 1,
+    explanation: "✅ Benar! π = 2 × 1 × 0,0821 × 298 = 48,93 atm. NaCl elektrolit kuat menghasilkan 2 ion (Na⁺ + Cl⁻) sehingga i = 2, menggandakan tekanan osmotik dibanding larutan non-elektrolit pada konsentrasi yang sama.",
+    wrongExp: "❌ Kurang tepat. π = i × M × R × T = 2 × 1 × 0,0821 × 298 = 48,93 atm. Jangan lupa NaCl elektrolit kuat dengan i = 2!",
+  },
+  {
+    text: "Apa yang dimaksud dengan larutan isotonik dalam konteks medis?",
+    options: [
+      "Larutan yang tekanan osmotiknya sama dengan cairan tubuh (darah), sehingga sel tidak mengalami perubahan bentuk",
+      "Larutan yang tidak mengandung garam sama sekali",
+      "Larutan yang tekanan osmotiknya lebih tinggi dari darah",
+      "Larutan yang hanya bisa digunakan untuk tanaman",
+    ],
+    correct: 0,
+    explanation: "✅ Tepat! Larutan isotonik memiliki π yang sama dengan cairan tubuh (π darah ≈ 7,65 atm). Contoh: NaCl 0,9% (saline normal) untuk infus. Sel darah merah tidak mengalami lisis (pecah) maupun krenasi (mengerut) dalam larutan isotonik.",
+    wrongExp: "❌ Kurang tepat. Isotonik berarti tekanan osmotik SAMA dengan cairan tubuh. Larutan NaCl 0,9% adalah contoh isotonik yang digunakan dalam dunia medis sebagai cairan infus.",
+  },
+  {
+    text: "Sel darah merah dimasukkan ke dalam larutan NaCl 5% (hipertonik). Apa yang terjadi?",
+    options: [
+      "Sel membengkak karena air masuk ke dalam sel",
+      "Sel tidak berubah karena tekanan seimbang",
+      "Sel mengerut (krenasi) karena air keluar dari sel menuju larutan yang lebih pekat",
+      "Sel membelah diri karena mendapat nutrisi dari larutan",
+    ],
+    correct: 2,
+    explanation: "✅ Benar! Larutan NaCl 5% bersifat hipertonik (lebih pekat dari cairan sel). Karena π larutan > π dalam sel, air keluar dari sel menuju larutan. Akibatnya sel darah merah mengalami krenasi (mengerut/berkerut). Fenomena ini disebut plasmolisis pada sel tumbuhan.",
+    wrongExp: "❌ Kurang tepat. Larutan hipertonik = lebih pekat dari cairan sel = π lebih tinggi. Air bergerak KELUAR dari sel (osmosis) → sel mengerut = krenasi. Ingat: air selalu bergerak dari larutan encer ke larutan pekat.",
+  },
+  {
+    text: "Dalam proses desalinasi air laut (memisahkan garam dari air laut), tekanan yang perlu diberikan adalah…",
+    hint: "π air laut ≈ 27 atm",
+    options: [
+      "Sama dengan tekanan osmotik air laut (~27 atm) agar terjadi kesetimbangan",
+      "Lebih besar dari tekanan osmotik air laut (>27 atm) agar osmosis terbalik terjadi",
+      "Nol atm, cukup dibiarkan secara alami",
+      "Sama dengan tekanan atmosfer (1 atm)",
+    ],
+    correct: 1,
+    explanation: "✅ Benar! Desalinasi menggunakan prinsip osmosis terbalik (reverse osmosis). Air laut diberi tekanan yang MELEBIHI tekanan osmotiknya (~27 atm) sehingga air dipaksa bergerak dari sisi pekat (air laut) ke sisi encer — kebalikan osmosis alami. Hasilnya: air tawar bersih.",
+    wrongExp: "❌ Kurang tepat. Untuk membalik arah osmosis (reverse osmosis), diperlukan tekanan MELEBIHI tekanan osmotik air laut (>27 atm). Tekanan ini memaksa air melewati membran dari sisi pekat ke sisi encer — itulah prinsip desalinasi.",
+  },
+  {
+    text: "Mengapa sayuran segar menjadi layu jika diberi garam banyak?",
+    options: [
+      "Garam merusak dinding sel sayuran secara kimia",
+      "Garam meningkatkan suhu di sekitar sayuran",
+      "Larutan garam bersifat hipertonik sehingga air keluar dari sel sayuran melalui osmosis",
+      "Garam menghambat fotosintesis sel sayuran",
+    ],
+    correct: 2,
+    explanation: "✅ Tepat! Ini adalah aplikasi nyata tekanan osmotik! Larutan garam pekat bersifat hipertonik terhadap cairan sel sayuran. Melalui osmosis, air di dalam sel bergerak keluar menuju larutan garam yang lebih pekat. Sel kehilangan turgor (tekanan air) → sayuran layu. Proses ini disebut plasmolisis.",
+    wrongExp: "❌ Kurang tepat. Garam membuat larutan di luar sel menjadi HIPERTONIK. Karena π luar > π dalam sel, air keluar dari sel melalui osmosis → sel kehilangan tekanan turgor → sayuran layu (plasmolisis).",
+  },
+];
+
+// ══════════════════════════════
+// QUIZ ENGINE
+// ══════════════════════════════
+let qIndex=0, answered=false, qCorrect=0, qWrong=0;
+
+function buildDots(){
+  const wrap=document.getElementById('prog-dots'); wrap.innerHTML='';
+  QUESTIONS.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='prog-dot'+(i===0?' current':''); d.id='pd-'+i; wrap.appendChild(d);
+  });
+}
+function renderQuestion(){
+  if(qIndex>=QUESTIONS.length){showResult();return;}
+  const q=QUESTIONS[qIndex]; answered=false;
+  document.getElementById('q-badge').textContent=`Soal ${qIndex+1} dari ${QUESTIONS.length}`;
+  document.getElementById('q-text').textContent=q.text;
+  const hint=document.getElementById('q-hint');
+  if(q.hint){hint.textContent=q.hint;hint.style.display='inline-block';}else hint.style.display='none';
+  const opts=document.getElementById('quiz-options'); opts.innerHTML='';
+  ['A','B','C','D'].forEach((l,i)=>{
+    const btn=document.createElement('button'); btn.className='opt-btn';
+    btn.innerHTML=`<div class="opt-letter">${l}</div><div class="opt-text">${q.options[i]}</div>`;
+    btn.onclick=()=>selectAnswer(i); opts.appendChild(btn);
+  });
+  document.getElementById('feedback-bar').className='feedback-bar';
+  document.getElementById('btn-next').classList.remove('visible');
+  document.getElementById('prog-label').textContent=`${qIndex+1} / ${QUESTIONS.length}`;
+  document.querySelectorAll('.prog-dot').forEach(d=>d.classList.remove('current'));
+  document.getElementById('pd-'+qIndex)?.classList.add('current');
+}
+function selectAnswer(chosen){
+  if(answered)return; answered=true;
+  const q=QUESTIONS[qIndex];
+  const btns=document.querySelectorAll('.opt-btn');
+  btns.forEach(b=>b.classList.add('locked'));
+  const ok=chosen===q.correct;
+  btns[chosen].classList.add(ok?'correct':'wrong');
+  if(!ok)btns[q.correct].classList.add('show-correct');
+  const fb=document.getElementById('feedback-bar');
+  fb.className='feedback-bar '+(ok?'correct':'wrong');
+  document.getElementById('fb-icon').textContent=ok?'🎉':'💡';
+  document.getElementById('fb-text').textContent=ok?q.explanation:q.wrongExp;
+  if(ok)qCorrect++; else qWrong++;
+  const dot=document.getElementById('pd-'+qIndex);
+  dot?.classList.remove('current'); dot?.classList.add(ok?'done-correct':'done-wrong');
+  updateScoreBar();
+  const btn=document.getElementById('btn-next'); btn.classList.add('visible');
+  btn.textContent=qIndex<QUESTIONS.length-1?'Soal Berikutnya →':'Lihat Hasil →';
+}
+function nextQuestion(){qIndex++;renderQuestion();}
+function updateScoreBar(){
+  const remain=QUESTIONS.length-qCorrect-qWrong;
+  const pct=Math.round((qCorrect/QUESTIONS.length)*100);
+  document.getElementById('sc-correct').textContent=qCorrect;
+  document.getElementById('sc-wrong').textContent=qWrong;
+  document.getElementById('sc-remain').textContent=remain;
+  document.getElementById('sc-pct').textContent=pct+'%';
+}
+function showResult(){
+  document.getElementById('quiz-card-head').style.display='none';
+  document.getElementById('quiz-options').style.display='none';
+  document.getElementById('feedback-bar').style.display='none';
+  document.querySelector('.quiz-footer').style.display='none';
+  const pct=Math.round((qCorrect/QUESTIONS.length)*100);
+  const emoji=pct>=85?'🏆':pct>=60?'⭐':'📚';
+  const title=pct>=85?'Luar Biasa!':pct>=60?'Bagus!':'Ayo Belajar Lagi!';
+  const sub=pct>=85?'Kamu memahami tekanan osmotik dengan sangat baik!'
+           :pct>=60?'Pemahaman bagus! Coba ulangi untuk hasil sempurna.'
+           :'Kembali amati simulasi tabung U, lalu coba lagi ya!';
+  document.getElementById('res-emoji').textContent=emoji;
+  document.getElementById('res-title').textContent=title;
+  document.getElementById('res-sub').textContent=sub;
+  document.getElementById('res-score').textContent=pct+'%';
+  document.getElementById('res-correct').textContent=qCorrect;
+  document.getElementById('res-wrong').textContent=qWrong;
+  document.getElementById('res-total').textContent=QUESTIONS.length;
+  document.getElementById('result-screen').classList.add('visible');
+}
+function retryQuiz(){
+  qIndex=0;qCorrect=0;qWrong=0; updateScoreBar(); buildDots();
+  document.getElementById('quiz-card-head').style.display='';
+  document.getElementById('quiz-options').style.display='';
+  document.querySelector('.quiz-footer').style.display='';
+  document.getElementById('result-screen').classList.remove('visible');
+  renderQuestion();
+}
+
+// ══════════════════════════════
+// SIMULATION — U-TUBE
+// ══════════════════════════════
+const CW=520, CH=380, DPR=window.devicePixelRatio||1;
+const R_gas=0.0821, T_K=298;
+
+const cv=document.getElementById('sim-cv');
+cv.width=CW*DPR; cv.height=CH*DPR;
+cv.style.width=CW+'px'; cv.style.height=CH+'px';
+const ctx=cv.getContext('2d'); ctx.scale(DPR,DPR);
+
+// U-tube geometry
+const TUBE_W   = 54;    // inner width of each arm
+const TUBE_X_L = 90;    // left arm inner left x
+const TUBE_X_R = 376;   // right arm inner left x
+const TUBE_BOT = 310;   // bottom of U curve (inner)
+const TUBE_TOP = 52;    // top of arms (inner)
+const TUBE_THICK = 7;   // wall thickness
+const CURVE_R  = 54;    // radius of U bend
+const MEM_X    = CW/2;  // membrane x (center)
+const BASE_H   = 160;   // base liquid height (pixels) in each arm at M=0
+
+let M_val=1, i_val=1;
+
+// Particles
+let leftParticles=[], rightParticles=[], rightSolutes=[];
+let flowParticles=[]; // water molecules crossing the membrane
+
+function mkWaterL(){
+  const liqBot=TUBE_BOT, liqTop=liqBotY('left');
+  return{x:TUBE_X_L+6+Math.random()*(TUBE_W-12),y:liqTop+4+Math.random()*Math.max(4,liqBot-liqTop-8),r:4.5,vx:(Math.random()-.5)*.6,vy:(Math.random()-.5)*.6,phase:Math.random()*Math.PI*2,speed:.35+Math.random()*.5,side:'left'};
+}
+function mkWaterR(){
+  const liqBot=TUBE_BOT, liqTop=liqBotY('right');
+  return{x:TUBE_X_R+6+Math.random()*(TUBE_W-12),y:liqTop+4+Math.random()*Math.max(4,liqBot-liqTop-8),r:4.5,vx:(Math.random()-.5)*.6,vy:(Math.random()-.5)*.6,phase:Math.random()*Math.PI*2,speed:.35+Math.random()*.5,side:'right'};
+}
+function mkSolute(){
+  const liqBot=TUBE_BOT, liqTop=liqBotY('right');
+  return{x:TUBE_X_R+10+Math.random()*(TUBE_W-20),y:liqTop+8+Math.random()*Math.max(4,liqBot-liqTop-16),r:5.5,vx:(Math.random()-.5)*.45,vy:(Math.random()-.5)*.45,phase:Math.random()*Math.PI*2,speed:.2+Math.random()*.35};
+}
+function mkFlow(){
+  // a water molecule traveling left→right through membrane
+  const yStart=liqBotY('left')+Math.random()*(TUBE_BOT-liqBotY('left')-10);
+  return{x:MEM_X-12,y:yStart,vx:1.2+Math.random()*.8,vy:(Math.random()-.5)*.4,alpha:0.8,r:4,done:false};
+}
+
+// Liquid surface Y (top of liquid in each arm)
+function liqBotY(side){
+  const pi_val = i_val * M_val * R_gas * T_K;
+  // Scale: π=0 → Δh=0; π=80 → Δh≈140 px (fills arm)
+  const dh = Math.min(130, pi_val * 1.55);
+  if(side==='left')  return TUBE_BOT - BASE_H + dh*0.5; // left goes UP (loses water)
+  if(side==='right') return TUBE_BOT - BASE_H - dh*0.5; // right goes DOWN (gains water)
+}
+
+function initSim(){
+  leftParticles=[]; rightParticles=[]; rightSolutes=[]; flowParticles=[];
+  for(let k=0;k<20;k++) leftParticles.push(mkWaterL());
+  for(let k=0;k<18;k++) rightParticles.push(mkWaterR());
+}
+
+function refreshSolute(){
+  rightSolutes=[];
+  const cnt=Math.round(M_val*i_val*5);
+  for(let k=0;k<Math.min(cnt,28);k++) rightSolutes.push(mkSolute());
+}
+
+function onCtrl(){
+  M_val=parseFloat(document.getElementById('sl-m').value);
+  i_val=parseFloat(document.getElementById('sel-zat').value);
+  document.getElementById('sl-m').style.setProperty('--pct',(M_val/3*100)+'%');
+  document.getElementById('val-m').textContent=M_val.toFixed(2).replace('.',',')+ ' mol/L';
+  document.getElementById('val-i').textContent='i = '+i_val;
+
+  const pi=i_val*M_val*R_gas*T_K;
+  const dh=Math.min(130,pi*1.55)*0.5; // visual cm proxy
+  const dhCm=(pi/9.8*100/1000*1000).toFixed(1); // rough cm water column
+
+  document.getElementById('m-pi').innerHTML=pi.toFixed(2).replace('.',',')+' <span class="metric-unit">atm</span>';
+  document.getElementById('m-pi-sub').textContent='setara ~'+(pi*10.33).toFixed(0)+' m air';
+  document.getElementById('m-mol').innerHTML=M_val.toFixed(2).replace('.',',')+' <span class="metric-unit">mol/L</span>';
+  document.getElementById('m-mol-sub').textContent=M_val<0.5?'konsentrasi rendah':M_val<1.5?'konsentrasi sedang':'konsentrasi tinggi';
+  document.getElementById('m-i').innerHTML=i_val+'<span class="metric-unit"></span>';
+  document.getElementById('m-i-sub').textContent=i_val==1?'non-elektrolit':i_val<2?'elektrolit lemah':i_val==2?'kuat (2 ion)':'kuat ('+i_val+' ion)';
+  document.getElementById('m-dh').innerHTML=(dh*2).toFixed(1).replace('.',',')+' <span class="metric-unit">cm</span>';
+
+  // Osmosis status
+  const dhPct=Math.min(100,pi/80*100);
+  document.getElementById('dh-fill').style.width=dhPct+'%';
+  document.getElementById('dh-val').textContent=(dh*2).toFixed(1).replace('.',',')+' cm';
+
+  const arrowEl=document.getElementById('osmo-arrow');
+  if(M_val<0.05){
+    arrowEl.textContent='⚖️ Setimbang — tidak ada osmosis';
+    arrowEl.className='arrow-indicator arrow-low';
+  } else if(pi<25){
+    arrowEl.textContent='💧 Air bergerak: kiri → kanan (lemah)';
+    arrowEl.className='arrow-indicator arrow-low';
+  } else if(pi<55){
+    arrowEl.textContent='💧💧 Air bergerak: kiri → kanan (sedang)';
+    arrowEl.className='arrow-indicator arrow-mid';
+  } else {
+    arrowEl.textContent='💧💧💧 Air bergerak: kiri → kanan (kuat)';
+    arrowEl.className='arrow-indicator arrow-high';
+  }
+
+  document.getElementById('formula-live').innerHTML=
+    `π = ${i_val} × ${M_val.toFixed(2).replace('.',',')} × 0,0821 × 298<br>` +
+    `&nbsp;&nbsp;= <span class="flo">${pi.toFixed(2).replace('.',',')} atm</span>`;
+
+  refreshSolute();
+}
+
+// ── Draw U-tube glass outline
+function drawTube(){
+  ctx.save();
+  ctx.strokeStyle='rgba(100,160,200,0.75)';
+  ctx.lineWidth=TUBE_THICK;
+  ctx.lineJoin='round';
+  ctx.lineCap='round';
+
+  // Left arm outer
+  const lox=TUBE_X_L-TUBE_THICK, rox=TUBE_X_R+TUBE_W+TUBE_THICK;
+  const lix=TUBE_X_L, rix=TUBE_X_R+TUBE_W;
+  const armTop=TUBE_TOP-10;
+
+  // Outer left wall
+  ctx.beginPath();
+  ctx.moveTo(lox, armTop);
+  ctx.lineTo(lox, TUBE_BOT-CURVE_R);
+  ctx.arcTo(lox, TUBE_BOT+CURVE_R, MEM_X, TUBE_BOT+CURVE_R, CURVE_R+TUBE_THICK);
+  ctx.arcTo(rox, TUBE_BOT+CURVE_R, rox, TUBE_BOT-CURVE_R, CURVE_R+TUBE_THICK);
+  ctx.lineTo(rox, armTop);
+  ctx.stroke();
+
+  // Inner left wall
+  ctx.beginPath();
+  ctx.moveTo(lix, armTop);
+  ctx.lineTo(lix, TUBE_BOT-CURVE_R);
+  ctx.arcTo(lix, TUBE_BOT+CURVE_R-TUBE_THICK*1.2, MEM_X, TUBE_BOT+CURVE_R-TUBE_THICK*1.2, CURVE_R-TUBE_THICK*.5);
+  ctx.arcTo(rix, TUBE_BOT+CURVE_R-TUBE_THICK*1.2, rix, TUBE_BOT-CURVE_R, CURVE_R-TUBE_THICK*.5);
+  ctx.lineTo(rix, armTop);
+  ctx.stroke();
+
+  // Rim caps top
+  ctx.lineWidth=TUBE_THICK+2;
+  ctx.beginPath(); ctx.moveTo(lox-2,armTop); ctx.lineTo(lix+2,armTop); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(rox+2,armTop); ctx.lineTo(rix-2,armTop); ctx.stroke();
+
+  ctx.restore();
+}
+
+// ── Draw liquid inside tube
+function drawLiquid(now){
+  const leftTop =liqBotY('left');
+  const rightTop=liqBotY('right');
+
+  ctx.save();
+  ctx.beginPath();
+
+  // LEFT ARM liquid
+  ctx.moveTo(TUBE_X_L, leftTop);
+  ctx.lineTo(TUBE_X_L, TUBE_BOT-CURVE_R);
+  ctx.arcTo(TUBE_X_L, TUBE_BOT+CURVE_R-TUBE_THICK*1.4, MEM_X, TUBE_BOT+CURVE_R-TUBE_THICK*1.4, CURVE_R-TUBE_THICK*.7);
+  ctx.lineTo(MEM_X, TUBE_BOT); // up to membrane center bottom
+  ctx.lineTo(MEM_X, leftTop);
+  ctx.closePath();
+  const gradL=ctx.createLinearGradient(TUBE_X_L,leftTop,TUBE_X_L,TUBE_BOT);
+  gradL.addColorStop(0,'rgba(147,210,255,0.45)');
+  gradL.addColorStop(1,'rgba(96,165,250,0.65)');
+  ctx.fillStyle=gradL; ctx.fill();
+
+  // RIGHT ARM liquid
+  ctx.beginPath();
+  ctx.moveTo(MEM_X, rightTop);
+  ctx.lineTo(MEM_X, TUBE_BOT);
+  ctx.arcTo(TUBE_X_R+TUBE_W, TUBE_BOT+CURVE_R-TUBE_THICK*1.4, TUBE_X_R+TUBE_W, TUBE_BOT-CURVE_R, CURVE_R-TUBE_THICK*.7);
+  ctx.lineTo(TUBE_X_R+TUBE_W, rightTop);
+  ctx.closePath();
+
+  // Color: more concentrated = darker blue
+  const t=Math.min(1, M_val*i_val/6);
+  const r=Math.round(96-t*50), g=Math.round(165-t*80), b=Math.round(250-t*40);
+  const gradR=ctx.createLinearGradient(TUBE_X_R,rightTop,TUBE_X_R,TUBE_BOT);
+  gradR.addColorStop(0,`rgba(${r},${g},${b},0.55)`);
+  gradR.addColorStop(1,`rgba(${Math.round(r*.75)},${Math.round(g*.7)},${Math.round(b*.9)},0.80)`);
+  ctx.fillStyle=gradR; ctx.fill();
+
+  ctx.restore();
+
+  // Surface shimmer
+  ctx.save();
+  ctx.strokeStyle='rgba(147,210,255,0.7)'; ctx.lineWidth=1.5;
+  ctx.beginPath();
+  for(let x=TUBE_X_L;x<=MEM_X;x+=4){
+    const y=leftTop+Math.sin((x*0.12)+now*.0015)*1.8;
+    x===TUBE_X_L?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  ctx.strokeStyle=`rgba(${Math.round(96-Math.min(1,M_val*i_val/6)*50)},${Math.round(165-Math.min(1,M_val*i_val/6)*80)},250,0.7)`;
+  ctx.beginPath();
+  for(let x=MEM_X;x<=TUBE_X_R+TUBE_W;x+=4){
+    const y=rightTop+Math.sin((x*0.12)+now*.0015)*1.8;
+    x===MEM_X?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+// ── Membrane
+function drawMembrane(){
+  ctx.save();
+  const mTop=TUBE_TOP, mBot=TUBE_BOT+4;
+  // Dashed yellow membrane
+  ctx.strokeStyle='rgba(217,119,6,0.85)'; ctx.lineWidth=4;
+  ctx.setLineDash([7,5]);
+  ctx.beginPath(); ctx.moveTo(MEM_X,mTop); ctx.lineTo(MEM_X,mBot); ctx.stroke();
+  ctx.setLineDash([]);
+  // Label
+  ctx.fillStyle='rgba(217,119,6,0.9)';
+  ctx.font='bold 9.5px sans-serif'; ctx.textAlign='center';
+  ctx.fillText('MEMBRAN', MEM_X, mTop-8);
+  ctx.fillText('SEMIPERMEABEL', MEM_X, mTop-18);
+  // Pore dots
+  for(let y=mTop+20;y<mBot-10;y+=22){
+    ctx.fillStyle='rgba(253,186,116,0.9)';
+    ctx.beginPath(); ctx.arc(MEM_X,y,3.5,0,Math.PI*2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// ── Height difference arrow
+function drawDeltaH(){
+  const leftTop=liqBotY('left'), rightTop=liqBotY('right');
+  const dh=Math.abs(leftTop-rightTop);
+  if(dh<4)return;
+  const arrowX=TUBE_X_R+TUBE_W+22;
+  ctx.save();
+  ctx.strokeStyle='rgba(217,119,6,0.85)'; ctx.fillStyle='rgba(217,119,6,0.85)';
+  ctx.lineWidth=2;
+  // Vertical line
+  ctx.beginPath();
+  ctx.moveTo(arrowX, rightTop);
+  ctx.lineTo(arrowX, leftTop);
+  ctx.stroke();
+  // Arrow heads
+  [[arrowX,rightTop,-1],[arrowX,leftTop,1]].forEach(([x,y,dir])=>{
+    ctx.beginPath();
+    ctx.moveTo(x,y); ctx.lineTo(x-5,y+dir*10); ctx.lineTo(x+5,y+dir*10); ctx.closePath(); ctx.fill();
+  });
+  // Δh label
+  ctx.font='bold 10px sans-serif'; ctx.textAlign='left';
+  ctx.fillText('Δh', arrowX+8, (rightTop+leftTop)/2+4);
+  ctx.restore();
+}
+
+// ── Labels
+function drawLabels(){
+  const leftTop=liqBotY('left'), rightTop=liqBotY('right');
+  ctx.save();
+  ctx.textAlign='center'; ctx.font='bold 11.5px sans-serif';
+  ctx.fillStyle='rgba(29,78,216,0.85)';
+  ctx.fillText('Air Murni', TUBE_X_L+TUBE_W/2, leftTop-10);
+  ctx.fillStyle=`rgba(${Math.round(37+Math.min(1,M_val*i_val/6)*18)},${Math.round(99-Math.min(1,M_val*i_val/6)*30)},235,0.85)`;
+  ctx.fillText('Larutan', TUBE_X_R+TUBE_W/2, rightTop-10);
+
+  // Bottom label
+  ctx.font='10px sans-serif'; ctx.fillStyle='rgba(71,102,140,.55)';
+  ctx.fillText('(encer / pelarut)', TUBE_X_L+TUBE_W/2, TUBE_BOT+40);
+  ctx.fillText('(pekat / terlarut)', TUBE_X_R+TUBE_W/2, TUBE_BOT+40);
+  ctx.restore();
+}
+
+// ── Move particle helper
+function moveParticle(p, lx1, lx2, ty, now){
+  const t2=now*.001*p.speed;
+  p.x+=p.vx+Math.sin(t2+p.phase)*.28;
+  p.y+=p.vy+Math.cos(t2*.8+p.phase)*.24;
+  if(p.x-p.r<lx1){p.x=lx1+p.r;p.vx*=-1;}
+  if(p.x+p.r>lx2){p.x=lx2-p.r;p.vx*=-1;}
+  if(p.y-p.r<ty+4){p.y=ty+4+p.r;p.vy*=-1;}
+  if(p.y+p.r>TUBE_BOT-4){p.y=TUBE_BOT-4-p.r;p.vy*=-1;}
+}
+
+// ── Draw water particle
+function drawWP(p){
+  ctx.save(); ctx.globalAlpha=0.72;
+  ctx.fillStyle='#60a5fa'; ctx.strokeStyle='#3b82f6'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#1e3a8a'; ctx.globalAlpha=0.5;
+  ctx.font='5px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('H₂O',p.x,p.y);
+  ctx.restore();
+}
+
+// ── Draw solute particle
+function drawSP(p){
+  ctx.save(); ctx.globalAlpha=0.88;
+  ctx.fillStyle='#f87171'; ctx.strokeStyle='#dc2626'; ctx.lineWidth=1.2;
+  ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#7f1d1d'; ctx.font=`bold ${p.r*1.2}px sans-serif`;
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('X',p.x,p.y);
+  ctx.restore();
+}
+
+// ── Flow particles (crossing membrane)
+function spawnFlow(){
+  const rate=Math.min(0.18, M_val*i_val*0.04+0.01);
+  if(Math.random()<rate && M_val>0.05) flowParticles.push(mkFlow());
+}
+function drawFlowP(p){
+  ctx.save(); ctx.globalAlpha=p.alpha;
+  ctx.fillStyle='rgba(147,210,255,0.85)'; ctx.strokeStyle='rgba(96,165,250,0.9)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
+// ── Clip to tube interior
+function clipLeft(leftTop){
+  ctx.beginPath();
+  ctx.rect(TUBE_X_L, leftTop-2, TUBE_W, TUBE_BOT-leftTop+CURVE_R);
+  ctx.clip();
+}
+function clipRight(rightTop){
+  ctx.beginPath();
+  ctx.rect(TUBE_X_R, rightTop-2, TUBE_W, TUBE_BOT-rightTop+CURVE_R);
+  ctx.clip();
+}
+
+// ── Main draw loop
+function draw(now){
+  ctx.clearRect(0,0,CW,CH);
+
+  // Background
+  const bgGrad=ctx.createLinearGradient(0,0,CW,CH);
+  bgGrad.addColorStop(0,'#f0fdf4'); bgGrad.addColorStop(1,'#ecfdf5');
+  ctx.fillStyle=bgGrad; ctx.fillRect(0,0,CW,CH);
+
+  const leftTop=liqBotY('left'), rightTop=liqBotY('right');
+
+  drawLiquid(now);
+
+  // Left particles (clipped)
+  ctx.save(); clipLeft(leftTop);
+  leftParticles.forEach(p=>{moveParticle(p,TUBE_X_L,MEM_X,leftTop,now);drawWP(p);});
+  ctx.restore();
+
+  // Right particles + solutes (clipped)
+  ctx.save(); clipRight(rightTop);
+  rightParticles.forEach(p=>{moveParticle(p,MEM_X,TUBE_X_R+TUBE_W,rightTop,now);drawWP(p);});
+  rightSolutes.forEach(p=>{moveParticle(p,MEM_X+4,TUBE_X_R+TUBE_W-4,rightTop,now);drawSP(p);});
+  ctx.restore();
+
+  // Flow particles through membrane
+  spawnFlow();
+  flowParticles=flowParticles.filter(p=>{
+    p.x+=p.vx; p.y+=p.vy;
+    p.alpha-=0.012;
+    if(p.x>TUBE_X_R+TUBE_W-10||p.alpha<=0)return false;
+    drawFlowP(p); return true;
+  });
+
+  drawMembrane();
+  drawTube();
+  drawDeltaH();
+  drawLabels();
+
+  requestAnimationFrame(draw);
+}
+
+// ── Boot
+initSim(); refreshSolute(); onCtrl();
+buildDots(); renderQuestion();
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
